@@ -463,6 +463,11 @@ const sidebar = [
         id: "2.0/docs/pipelines/guides/terragrunt-tip-builds",
       },
       {
+        label: "Reusing Credentials Across Units",
+        type: "doc",
+        id: "2.0/docs/pipelines/guides/auth-provider-cache",
+      },
+      {
         label: "Leveraging advanced Terragrunt Features",
         type: "doc",
         id: "2.0/docs/pipelines/guides/terragrunt-env-vars",
