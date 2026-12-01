@@ -11,7 +11,8 @@ Library](https://gruntwork.io/infrastructure-as-code-library/), grouped by month
 updates in your code, check out the [updating documentation](/library/stay-up-to-date/updating).
 
 <CardGroup cols={1} gap="1rem" stacked equalHeightRows={false} commonCardProps={{padding: "1.25rem"}}>
-  <Card title="Gruntwork Release 2026-10" href="/guides/stay-up-to-date/releases/2026-10" />
+  <Card title="Gruntwork Release 2026-11" href="/guides/stay-up-to-date/releases/2026-11" />
+<Card title="Gruntwork Release 2026-10" href="/guides/stay-up-to-date/releases/2026-10" />
 <Card title="Gruntwork Release 2026-09" href="/guides/stay-up-to-date/releases/2026-09" />
 <Card title="Gruntwork Release 2026-08" href="/guides/stay-up-to-date/releases/2026-08" />
 <Card title="Gruntwork Release 2026-07" href="/guides/stay-up-to-date/releases/2026-07" />
@@ -141,6 +142,6 @@ updates in your code, check out the [updating documentation](/library/stay-up-to
 <!-- ##DOCS-SOURCER-START
 {
   "sourcePlugin": "releases",
-  "hash": "4889e8f76262e8b84c14c8486b2fa6d4"
+  "hash": "5687992fde8a6a165b5bedd01530aae0"
 }
 ##DOCS-SOURCER-END -->
