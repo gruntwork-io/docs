@@ -816,6 +816,16 @@ The Azure client ID that Pipelines will authenticate with when running Terragrun
 </HclListItemDescription>
 </HclListItem>
 
+<HclListItem name="cloud" requirement="optional" type="string">
+<HclListItemDescription>
+
+The Azure cloud that Pipelines will authenticate with: `public` or `usgovernment`. Any other value is an error. Leave unset for the Azure public cloud.
+
+When set, Pipelines passes the value to Terragrunt as `ARM_ENVIRONMENT`, which the `azurerm`, `azuread` and `azapi` providers and the `azurerm` backend use to pick the cloud's endpoints. On GitHub, `usgovernment` also changes the OIDC token audience to `api://AzureADTokenExchangeUSGov`, so the federated identity credentials on the plan and apply applications must use that audience. See [Azure Government](/2.0/docs/pipelines/concepts/cloud-auth/azure#azure-government).
+
+</HclListItemDescription>
+</HclListItem>
+
 ### `gcp_oidc` block attributes
 
 <HclListItem name="workload_identity_provider_id" requirement="required" type="string">
