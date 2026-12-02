@@ -147,6 +147,6 @@ authentication {
 
 Pipelines then sets `ARM_ENVIRONMENT=usgovernment`, which the `azurerm`, `azuread` and `azapi` providers and the `azurerm` backend use to reach Azure Government endpoints.
 
-On GitHub, Pipelines requests OIDC tokens with the audience `api://AzureADTokenExchangeUSGov`, which Entra ID in Azure Government expects. The federated identity credentials on the plan and apply applications must use that audience; see [Microsoft's audience values per cloud](https://learn.microsoft.com/en-us/entra/workload-id/workload-identity-federation-config-app-trust-managed-identity). On GitLab, the audience is the one you configure in your pipeline, so set the federated identity credentials to match it.
+On GitHub, Pipelines requests OIDC tokens with the audience `api://AzureADTokenExchangeUSGov`, which Entra ID in Azure Government expects. The federated identity credentials on the plan and apply applications must use that audience; see [Microsoft's audience values per cloud](https://learn.microsoft.com/en-us/entra/workload-id/workload-identity-federation-config-app-trust-managed-identity). On GitLab, the audience is `https://<GitLab host>/<group path>` (`$CI_SERVER_URL/$CI_PROJECT_NAMESPACE`) in every Azure cloud, and the federated identity credentials must use that same audience.
 
 The accepted `cloud` values are `public` and `usgovernment`. Leaving `cloud` unset targets the Azure public cloud.
