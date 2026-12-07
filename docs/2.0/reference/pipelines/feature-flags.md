@@ -164,6 +164,21 @@ Enables Terragrunt features to reduce the potential changes during a run-all. Te
 </li>
 </ul>
 
+#### `PIPELINES_FEATURE_EXPERIMENT_MULTIPLE_AUTHENTICATION_PROVIDERS`
+<ul>
+<li>
+Lets one [authentication](/2.0/reference/pipelines/configurations-as-code/api#authentication-block-attributes) block combine several providers: any or all of `aws_oidc`, `azure_oidc` and `gcp_oidc`, plus any number of `custom` blocks. Pipelines gets credentials from each and merges them for Terragrunt and for hooks. If two blocks set the same environment variable, Pipelines reports a merge conflict and fails. See [Combining providers](/2.0/docs/pipelines/concepts/cloud-auth/custom#combining-providers).
+
+*Added in Pipelines v4.35.0 (GitHub) and v2.30.0 (GitLab)*
+</li>
+<li>
+**Default Value**: Disabled
+</li>
+<li>
+**How to Enable**: Set to `"true"`
+</li>
+</ul>
+
 #### `PIPELINES_FEATURE_EXPERIMENT_NO_TG_TF_PATH`
 <ul>
 <li>
@@ -183,6 +198,8 @@ This flag takes precedence over [PIPELINES_FEATURE_EXPERIMENT_USE_MISE_EXEC_TG_W
 <ul>
 <li>
 Makes [Unlock All](/2.0/docs/pipelines/guides/unlock#unlocking-all-state) read each AWS unit's DynamoDB lock table name and region from the `dynamodb_table` and `region` in its `remote_state`, so lock tables with custom names are supported. Without it, Unlock All assumes every table is named `terraform-locks` and tries every region. Units without a `dynamodb_table`, or with a custom DynamoDB endpoint, are skipped with a warning. Units that fail to render fall back to `terraform-locks` in every region. Requires Terragrunt 1.0 or later.
+
+*Added in Pipelines v4.34.0 (GitHub) and v2.29.0 (GitLab)*
 </li>
 <li>
 **Default Value**: Disabled
