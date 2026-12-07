@@ -21,7 +21,7 @@ This folder contains helper scripts for running an ECS Cluster, including:
 
 *   `configure-ecs-instance`: This script configures an EC2 Instance so it registers in the specified ECS cluster and
     uses the specified credentials for private Docker registry access. Note that this script can only be run as root on
-    an EC2 instance with the [Amazon ECS-optimized AMI](https://aws.amazon.com/marketplace/pp/B00U6QTYI2/) installed.
+    an EC2 instance with the [Amazon ECS-optimized AMI](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/ecs-optimized_AMI.html) (Amazon Linux 2023 recommended) installed.
 
 ## Installing the helpers
 
@@ -38,7 +38,7 @@ For an example, see the [Packer](https://www.packer.io/) template under [/exampl
 The `configure-ecs-instance` script has the following prerequisites:
 
 1.  It must be run on an EC2 instance.
-2.  The EC2 instance must be running an [Amazon ECS-optimized AMI](https://aws.amazon.com/marketplace/pp/B00U6QTYI2/).
+2.  The EC2 instance must be running an [Amazon ECS-optimized AMI](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/ecs-optimized_AMI.html) (Amazon Linux 2023 recommended).
 3.  The EC2 instance must have the AWS CLI installed.
 
 To run the script, you need to pass it the name of the ECS cluster you are using.
@@ -84,6 +84,6 @@ Run `configure-ecs-instance --help` to see all available options.
     "https://github.com/gruntwork-io/terraform-aws-ecs/tree/v1.4.2/modules/ecs-scripts/outputs.tf"
   ],
   "sourcePlugin": "module-catalog-api",
-  "hash": "9f7b626ee5bed8a4b36db35ef4883a82"
+  "hash": "614f7f364d37da0fb3eddba92cea8abc"
 }
 ##DOCS-SOURCER-END -->
