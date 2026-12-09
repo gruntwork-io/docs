@@ -6,8 +6,6 @@ Pipelines is designed to function within a pull request (PR) based workflow. App
 
 By default, Pipelines runs a `plan` on every push to a PR and an `apply` on every push to `main`. To ensure that infrastructure changes are reviewed and approved before deployment, branch protection should be enabled on `main` to prevent unauthorized changes.
 
-Protect the deploy branch in every repository that uses Pipelines, not only in `infrastructure-live-root`.
-
 - Enable **Require a pull request before merging** to ensure all changes go through a pull request.
 - Enable **Require approvals** to require at least one approval before merging. Optionally, configure more than one required approval.
 - Enable **Require review from code owners**, with a `CODEOWNERS` file that has an entry covering every path. This makes sure a person you chose approves every change: an approval from a bot or a GitHub App does not satisfy it. For more details, see [GitHub Documentation](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners).
@@ -30,10 +28,6 @@ Below is an example of the recommended branch protection settings:
 
 :::info
   Consider enabling **Do not allow bypassing the above settings** to prevent admins from bypassing branch protection rules. While this improves security, it may limit options for emergency fixes.
-:::
-
-:::info
-  If you turn on [**Limit non-deploy branch token permissions**](/2.0/docs/pipelines/architecture/security-controls#limiting-write-tokens-to-the-deploy-branch), these settings are what keep write tokens away from unreviewed code. The Gruntwork Developer Portal issues write tokens to runs on the branch with the deploy branch's name, so that branch must exist and be protected in every repository that uses Pipelines.
 :::
 
 :::info
