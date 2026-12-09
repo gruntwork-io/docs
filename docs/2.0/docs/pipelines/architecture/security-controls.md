@@ -61,7 +61,7 @@ Requires that the following tokens are created:
 
 See [Setup via Machine Users](/2.0/docs/pipelines/installation/viamachineusers) for more details.
 
-Pipelines will also require access to Gruntwork's GitHub repositories, however those tokens are generated at runtime via the Gruntwork Management Portal.
+Pipelines will also require access to Gruntwork's GitHub repositories, however those tokens are generated at runtime via the Gruntwork Developer Portal.
 
 These Gruntwork GitHub access tokens are short-lived, expiring one hour after they are issued. Every job that needs one obtains its own token from that job's OIDC identity, rather than inheriting a token issued once at the start of the pipeline, so pipelines that run for longer than an hour are not affected by token expiry.
 
@@ -69,6 +69,35 @@ If you set `PIPELINES_GRUNTWORK_READ_TOKEN` yourself as a CI/CD variable, Pipeli
 
 </TabItem>
 </Tabs>
+
+## Limiting write tokens to the deploy branch
+
+When Pipelines authenticates with the Gruntwork.io GitHub App, each run gets its GitHub tokens from the Gruntwork Developer Portal. Three of those tokens can write:
+
+| Token | Repositories | What it is for |
+| --- | --- | --- |
+| `infra-root-write` | The `infrastructure-live-root` repository | Account Factory commits and pull requests |
+| `org-repo-admin` | Every repository the GitHub App can access | Creating and configuring delegated repositories |
+| `propose-infra-change` | The repository the run is in | Opening pull requests, for example from drift detection |
+
+The **Limit non-deploy branch token permissions** setting controls which runs get them. With the setting on, the Gruntwork Developer Portal issues these tokens only to runs on the deploy branch that were started by a push, a manual dispatch, a schedule or a repository dispatch. Pull request runs, and runs on any other branch, get read tokens and a token that can comment on pull requests. With the setting off, every run that requests these tokens gets them, including pull request runs.
+
+A plan runs code from the branch it plans, so a pull request run can use any token it is given. Turning the setting on means that write access to GitHub needs a merge to the deploy branch, not only the ability to push a branch.
+
+### Turning the setting on
+
+Designated administrators set this in the [GitHub App section](https://app.gruntwork.io/account?scroll_to=github-app) of the Gruntwork Developer Portal. New organizations have the setting on by default.
+
+1. Update the Pipelines workflows in every repository, `infrastructure-live-root` and delegated repositories alike. Older workflow versions fail pull request runs when the setting is on.
+2. Follow [Adding Branch Protection to a GitHub Repository](/2.0/docs/pipelines/installation/branch-protection) for the deploy branch of each of those repositories, including **Require review from code owners**.
+3. Set **Deploy Branch** to the same branch as [`deploy_branch_name`](/2.0/reference/pipelines/configurations-as-code/api#deploy_branch_name) in your Pipelines configuration. One deploy branch applies to every repository in the organization.
+4. Turn on **Limit non-deploy branch token permissions**.
+
+### What changes for pull request runs
+
+- A withheld token is empty, and the run logs the reason. Pipelines does not fall back to the `INFRA_ROOT_WRITE_TOKEN`, `ORG_REPO_ADMIN_TOKEN` or `PR_CREATE_TOKEN` secrets for a withheld token.
+- Custom `pre-provision-new-account` and `post-provision-new-account` actions receive an empty `INFRA_ROOT_WRITE_TOKEN`.
+- Drift detection must run from the deploy branch, because it opens a pull request.
 
 ## Cloud Authentication
 
@@ -80,4 +109,4 @@ To learn more about how Pipelines authenticates to the cloud, read the [Cloud Au
 
 A critical aspect of Pipelines' architecture is understanding its trust model. Since Pipelines runs within a CI/CD system, it has privileged access to your infrastructure resources (e.g. AWS accounts, VPCs, EC2 instances, etc.).
 
-Anyone with the ability to edit code in the `main` branch of your repositories inherently has the authority to make corresponding changes in your infrastructure resources. For this reason, it is important to follow the [Repository Access](/2.0/docs/pipelines/installation/viamachineusers#repository-access) guidelines to ensure appropriate access control.
+Anyone with the ability to edit code in the `main` branch of your repositories inherently has the authority to make corresponding changes in your infrastructure resources. For GitHub tokens, this is the boundary only when [write tokens are limited to the deploy branch](#limiting-write-tokens-to-the-deploy-branch). For this reason, it is important to follow the [Repository Access](/2.0/docs/pipelines/installation/viamachineusers#repository-access) guidelines to ensure appropriate access control.
