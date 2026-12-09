@@ -8,7 +8,7 @@ By default, Pipelines runs a `plan` on every push to a PR and an `apply` on ever
 
 - Enable **Require a pull request before merging** to ensure all changes go through a pull request.
 - Enable **Require approvals** to require at least one approval before merging. Optionally, configure more than one required approval.
-- Enable **Require review from code owners**, with a `CODEOWNERS` file that has an entry covering every path. This makes sure a person you chose approves every change: an approval from a bot or a GitHub App does not satisfy it. For more details, see [GitHub Documentation](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners).
+- Enable **Require review from code owners** to require approval from a designated owner on every change. Add a `CODEOWNERS` file with a catch-all entry (e.g. `* @your-org/infrastructure-admins`) so that no path is left without an owner. For more details, see [GitHub Documentation](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners).
 - Enable **Require status checks to pass before merging** to ensure the `apply` does not run if the `plan` fails, or if organizational validation rules fail.
 - Enable **Require branches to be up to date before merging** and select the `Pipelines` workflow as required.
 
