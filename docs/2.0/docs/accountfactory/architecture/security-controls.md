@@ -251,6 +251,21 @@ A read/write apply role for delegated repositories.
 The `delegated-pipelines-plan` and `delegated-pipelines-apply` roles are automatically provisioned for new delegated accounts. Enterprise customers will see pull requests created in the `infrastructure-live-access-control` repository to vend these roles with proper configurations.
 :::
 
+### AWSControlTowerExecution and account baseline plans
+
+In order to plan a new account baseline, the `root-pipelines-plan` role must assume the `AWSControlTowerExecution` role in the management account. Some organizations may wish to improve their security posture by removing this role assumption from `plan`, and having it only available for `apply`.  If you wish to do so, you will also need to tell pipelines skip attempting to plan the baseline to avoid runtime permission failures.
+
+To skip that plan, set [`skip_new_account_plan`](/2.0/reference/accountfactory/configurations-as-code#skip_new_account_plan) in `.gruntwork/account-factory.hcl`:
+
+```hcl
+account_factory {
+  # ...
+  skip_new_account_plan = true
+}
+```
+
+Custom hooks and actions that assume `AWSControlTowerExecution` will also need to be updated to account for the lack of assume role permissions to ensure baseline plan PRs are successful.
+
 ## Trust boundaries
 
 A critical aspect of Pipelines' architecture is understanding its trust model. Since Pipelines runs within a CI/CD system, it has privileged access to your infrastructure resources (e.g. AWS accounts, VPCs, EC2 instances, etc.).
