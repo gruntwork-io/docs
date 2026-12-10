@@ -251,9 +251,9 @@ A read/write apply role for delegated repositories.
 The `delegated-pipelines-plan` and `delegated-pipelines-apply` roles are automatically provisioned for new delegated accounts. Enterprise customers will see pull requests created in the `infrastructure-live-access-control` repository to vend these roles with proper configurations.
 :::
 
-### Skipping the new account plan
+### AWSControlTowerExecution and account baseline plans
 
-On the pull request that baselines a newly vended account, Pipelines plans the baseline by assuming the `AWSControlTowerExecution` role in that account from the `root-pipelines-plan` role in the management account.
+In order to plan a new account baseline, the `root-pipelines-plan` role must assume the `AWSControlTowerExecution` role in the management account. Some organizations may wish to improve their security posture by removing this role assumption from `plan`, and having it only available for `apply`.  If you wish to do so, you will also need to tell pipelines skip attempting to plan the baseline to avoid runtime permission failures.
 
 To skip that plan, set [`skip_new_account_plan`](/2.0/reference/accountfactory/configurations-as-code#skip_new_account_plan) in `.gruntwork/account-factory.hcl`:
 
@@ -264,11 +264,7 @@ account_factory {
 }
 ```
 
-With the setting enabled, the "Baseline New Account" step in the pull request comment reads: "New account baseline not planned because skip_new_account_plan is set. The baseline is applied on merge." Reviewers do not see a plan for the new account's baseline before merge. Merging the pull request applies the baseline.
-
-Pipelines then has no use for the `root-pipelines-plan` role's permission to assume `AWSControlTowerExecution`. The setting does not change that role's policy.
-
-Custom hooks and actions that assume `AWSControlTowerExecution` on pull requests themselves, for example with `pipelines account-factory execute-via-control-tower`, need the permission.
+Custom hooks and actions that assume `AWSControlTowerExecution` will also need to be updated to account for the lack of assume role permissions to ensure baseline plan PRs are successful.
 
 ## Trust boundaries
 
