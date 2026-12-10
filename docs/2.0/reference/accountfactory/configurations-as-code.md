@@ -398,6 +398,19 @@ account_factory {
   </HclListItemDescription>
 </HclListItem>
 
+### skip_new_account_plan
+
+<HclListItem name="skip_new_account_plan" requirement="optional" type="boolean">
+  <HclListItemDescription>
+
+    If set to true, Pipelines does not plan a newly vended account's baseline on the pull request that baselines it. The baseline is applied when the pull request is merged.
+
+    With this set, the plan role in the management account does not need permission to assume `AWSControlTowerExecution`. See [Removing `AWSControlTowerExecution` from the plan role](/2.0/docs/accountfactory/architecture/security-controls#removing-awscontroltowerexecution-from-the-plan-role).
+
+  </HclListItemDescription>
+  <HclListItemDefaultValue defaultValue="false"/>
+</HclListItem>
+
 ### vpc_module_url
 
 <HclListItem name="vpc_module_url" requirement="optional" type="string">
