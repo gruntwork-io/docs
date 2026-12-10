@@ -9,11 +9,11 @@ import VersionBadge from '../../../../../src/components/VersionBadge.tsx';
 import { HclListItem, HclListItemDescription, HclListItemTypeDetails, HclListItemDefaultValue, HclGeneralListItem } from '../../../../../src/components/HclListItem.tsx';
 import { ModuleUsage } from "../../../../../src/components/ModuleUsage";
 
-<VersionBadge repoTitle="Security Modules" version="1.9.0" lastModifiedVersion="1.9.0"/>
+<VersionBadge repoTitle="Security Modules" version="1.10.0" lastModifiedVersion="1.9.0"/>
 
 # GuardDuty Bucket
 
-<a href="https://github.com/gruntwork-io/terraform-aws-security/tree/v1.9.0/modules/guardduty-bucket" className="link-button" title="View the source code for this module in GitHub.">View Source</a>
+<a href="https://github.com/gruntwork-io/terraform-aws-security/tree/v1.10.0/modules/guardduty-bucket" className="link-button" title="View the source code for this module in GitHub.">View Source</a>
 
 <a href="https://github.com/gruntwork-io/terraform-aws-security/releases/tag/v1.9.0" className="link-button" title="Release notes for only versions which impacted this module.">Release Notes</a>
 
@@ -21,6 +21,26 @@ This module creates an S3 bucket for storing GuardDuty findings and optionally a
 data, including all the appropriate lifecycle, encryption, and permission settings for GuardDuty.
 
 It is particularly useful when configuring cross account access, for example when it is desirable to [export findings](https://docs.aws.amazon.com/guardduty/latest/ug/guardduty_exportfindings.html) from multiple accounts and regions to a central location such as the security account.
+
+## How do you use this module when bucket-level Block Public Access is denied?
+
+If your organization blocks public access to S3 some other way, such as with account-level S3 Block Public Access, and
+denies `s3:PutBucketPublicAccessBlock` (for example, with a Service Control Policy), set
+`create_public_access_block = false`. This module then skips the bucket-level Block Public Access configuration for
+the GuardDuty findings bucket. Before you do, read
+[How do you use this module when bucket-level Block Public Access is denied?](https://github.com/gruntwork-io/terraform-aws-security/tree/v1.10.0/modules/private-s3-bucket/README.md#how-do-you-use-this-module-when-bucket-level-block-public-access-is-denied)
+in the private-s3-bucket module.
+
+If you switch an existing bucket from `true` to `false`, Terraform will delete its Block Public Access configuration.
+Under an SCP that denies `s3:PutBucketPublicAccessBlock`, that deletion is also denied, so the apply fails. To stop
+managing the configuration while leaving it in place, remove it from state before you apply:
+
+```
+terraform state rm 'module.<MODULE NAME>.module.guardduty_s3_bucket.aws_s3_bucket_public_access_block.public_access[0]'
+```
+
+If you deploy this module directly as the root module (for example, with Terragrunt), drop the leading
+`module.<MODULE NAME>.` from the address.
 
 ## Sample Usage
 
@@ -35,7 +55,7 @@ It is particularly useful when configuring cross account access, for example whe
 
 module "guardduty_bucket" {
 
-  source = "git::git@github.com:gruntwork-io/terraform-aws-security.git//modules/guardduty-bucket?ref=v1.9.0"
+  source = "git::git@github.com:gruntwork-io/terraform-aws-security.git//modules/guardduty-bucket?ref=v1.10.0"
 
   # ----------------------------------------------------------------------------------------------------
   # REQUIRED VARIABLES
@@ -70,6 +90,21 @@ module "guardduty_bucket" {
   # in the findings bucket. See
   # https://github.com/hashicorp/terraform-provider-aws/issues/16750.
   bucket_prefix = null
+
+  # Set to false to skip creating the bucket-level S3 Block Public Access
+  # configuration (aws_s3_bucket_public_access_block) for the GuardDuty findings
+  # S3 bucket this module creates. Only do this when public access is already
+  # blocked by other means, such as account-level S3 Block Public Access or an
+  # organization policy, for example when a Service Control Policy denies
+  # s3:PutBucketPublicAccessBlock. New S3 buckets have all four Block Public
+  # Access settings enabled by default, so skipping this resource does not open
+  # up a new bucket, but this module will no longer manage those settings or
+  # correct drift in them. Switching this from true to false on an existing
+  # bucket makes Terraform delete the bucket's Block Public Access
+  # configuration; to stop managing it while leaving it in place, run 'terraform
+  # state rm' on the resource first (see this module's README for the resource
+  # address).
+  create_public_access_block = true
 
   # Whether or not to enable automatic annual rotation of the KMS key. Defaults
   # to true.
@@ -161,7 +196,7 @@ module "guardduty_bucket" {
 # ------------------------------------------------------------------------------------------------------
 
 terraform {
-  source = "git::git@github.com:gruntwork-io/terraform-aws-security.git//modules/guardduty-bucket?ref=v1.9.0"
+  source = "git::git@github.com:gruntwork-io/terraform-aws-security.git//modules/guardduty-bucket?ref=v1.10.0"
 }
 
 inputs = {
@@ -199,6 +234,21 @@ inputs = {
   # in the findings bucket. See
   # https://github.com/hashicorp/terraform-provider-aws/issues/16750.
   bucket_prefix = null
+
+  # Set to false to skip creating the bucket-level S3 Block Public Access
+  # configuration (aws_s3_bucket_public_access_block) for the GuardDuty findings
+  # S3 bucket this module creates. Only do this when public access is already
+  # blocked by other means, such as account-level S3 Block Public Access or an
+  # organization policy, for example when a Service Control Policy denies
+  # s3:PutBucketPublicAccessBlock. New S3 buckets have all four Block Public
+  # Access settings enabled by default, so skipping this resource does not open
+  # up a new bucket, but this module will no longer manage those settings or
+  # correct drift in them. Switching this from true to false on an existing
+  # bucket makes Terraform delete the bucket's Block Public Access
+  # configuration; to stop managing it while leaving it in place, run 'terraform
+  # state rm' on the resource first (see this module's README for the resource
+  # address).
+  create_public_access_block = true
 
   # Whether or not to enable automatic annual rotation of the KMS key. Defaults
   # to true.
@@ -386,6 +436,15 @@ Prefix directory to create in the bucket. Must contain a trailing '/'. If you us
 
 </HclListItemDescription>
 <HclListItemDefaultValue defaultValue="null"/>
+</HclListItem>
+
+<HclListItem name="create_public_access_block" requirement="optional" type="bool">
+<HclListItemDescription>
+
+Set to false to skip creating the bucket-level S3 Block Public Access configuration (aws_s3_bucket_public_access_block) for the GuardDuty findings S3 bucket this module creates. Only do this when public access is already blocked by other means, such as account-level S3 Block Public Access or an organization policy, for example when a Service Control Policy denies s3:PutBucketPublicAccessBlock. New S3 buckets have all four Block Public Access settings enabled by default, so skipping this resource does not open up a new bucket, but this module will no longer manage those settings or correct drift in them. Switching this from true to false on an existing bucket makes Terraform delete the bucket's Block Public Access configuration; to stop managing it while leaving it in place, run 'terraform state rm' on the resource first (see this module's README for the resource address).
+
+</HclListItemDescription>
+<HclListItemDefaultValue defaultValue="true"/>
 </HclListItem>
 
 <HclListItem name="enable_key_rotation" requirement="optional" type="bool">
@@ -654,11 +713,11 @@ The name of the S3 bucket where GuardDuty findings are delivered.
 <!-- ##DOCS-SOURCER-START
 {
   "originalSources": [
-    "https://github.com/gruntwork-io/terraform-aws-security/tree/v1.9.0/modules/guardduty-bucket/readme.md",
-    "https://github.com/gruntwork-io/terraform-aws-security/tree/v1.9.0/modules/guardduty-bucket/variables.tf",
-    "https://github.com/gruntwork-io/terraform-aws-security/tree/v1.9.0/modules/guardduty-bucket/outputs.tf"
+    "https://github.com/gruntwork-io/terraform-aws-security/tree/v1.10.0/modules/guardduty-bucket/readme.md",
+    "https://github.com/gruntwork-io/terraform-aws-security/tree/v1.10.0/modules/guardduty-bucket/variables.tf",
+    "https://github.com/gruntwork-io/terraform-aws-security/tree/v1.10.0/modules/guardduty-bucket/outputs.tf"
   ],
   "sourcePlugin": "module-catalog-api",
-  "hash": "1949acd706aef6ed342b924bd9e178e7"
+  "hash": "433d653619980cf995a67568db68bbcd"
 }
 ##DOCS-SOURCER-END -->

@@ -9,21 +9,45 @@ import VersionBadge from '../../../../../src/components/VersionBadge.tsx';
 import { HclListItem, HclListItemDescription, HclListItemTypeDetails, HclListItemDefaultValue, HclGeneralListItem } from '../../../../../src/components/HclListItem.tsx';
 import { ModuleUsage } from "../../../../../src/components/ModuleUsage";
 
-<VersionBadge repoTitle="Security Modules" version="1.9.0" lastModifiedVersion="1.9.0"/>
+<VersionBadge repoTitle="Security Modules" version="1.10.0" lastModifiedVersion="1.9.0"/>
 
 # CloudTrail Bucket
 
-<a href="https://github.com/gruntwork-io/terraform-aws-security/tree/v1.9.0/modules/cloudtrail-bucket" className="link-button" title="View the source code for this module in GitHub.">View Source</a>
+<a href="https://github.com/gruntwork-io/terraform-aws-security/tree/v1.10.0/modules/cloudtrail-bucket" className="link-button" title="View the source code for this module in GitHub.">View Source</a>
 
 <a href="https://github.com/gruntwork-io/terraform-aws-security/releases/tag/v1.9.0" className="link-button" title="Release notes for only versions which impacted this module.">Release Notes</a>
 
 This module creates an S3 bucket for storing CloudTrail data and a KMS Customer Master Key (CMK) for encrypting that
 data, including all the appropriate lifecycle, encryption, and permission settings for CloudTrail.
 
-This module is used under the hood in the [cloudtrail](https://github.com/gruntwork-io/terraform-aws-security/tree/v1.9.0/modules/cloudtrail)
-and [account-baseline-root](https://github.com/gruntwork-io/terraform-aws-security/tree/v1.9.0/modules/account-baseline-root) modules.
+This module is used under the hood in the [cloudtrail](https://github.com/gruntwork-io/terraform-aws-security/tree/v1.10.0/modules/cloudtrail)
+and [account-baseline-root](https://github.com/gruntwork-io/terraform-aws-security/tree/v1.10.0/modules/account-baseline-root) modules.
 
-It can also be used directly when configuring cross account access, for example when it is desirable to [have the central Cloudtrail S3 bucket exist outside of the management account.](https://github.com/gruntwork-io/terraform-aws-security/tree/v1.9.0/modules/cloudtrail/core-concepts.md#multi-account-cloudtrail-setup-storing-the-cloudtrail-bucket-in-an-account-other-than-the-management-account)
+It can also be used directly when configuring cross account access, for example when it is desirable to [have the central Cloudtrail S3 bucket exist outside of the management account.](https://github.com/gruntwork-io/terraform-aws-security/tree/v1.10.0/modules/cloudtrail/core-concepts.md#multi-account-cloudtrail-setup-storing-the-cloudtrail-bucket-in-an-account-other-than-the-management-account)
+
+## How do you use this module when bucket-level Block Public Access is denied?
+
+If your organization blocks public access to S3 some other way, such as with account-level S3 Block Public Access, and
+denies `s3:PutBucketPublicAccessBlock` (for example, with a Service Control Policy), set
+`create_public_access_block = false`. This module then skips the bucket-level Block Public Access configuration for
+both the CloudTrail bucket and the access logs bucket it creates. Before you do, read
+[How do you use this module when bucket-level Block Public Access is denied?](https://github.com/gruntwork-io/terraform-aws-security/tree/v1.10.0/modules/private-s3-bucket/README.md#how-do-you-use-this-module-when-bucket-level-block-public-access-is-denied)
+in the private-s3-bucket module.
+
+If you switch existing buckets from `true` to `false`, Terraform will delete their Block Public Access configuration.
+Under an SCP that denies `s3:PutBucketPublicAccessBlock`, that deletion is also denied, so the apply fails. To stop
+managing the configuration while leaving it in place, remove it from state before you apply:
+
+```
+terraform state rm 'module.<MODULE NAME>.module.private_bucket.aws_s3_bucket_public_access_block.public_access[0]'
+terraform state rm 'module.<MODULE NAME>.module.s3_access_logging_bucket.aws_s3_bucket_public_access_block.public_access[0]'
+```
+
+The second address exists only if this module created the access logs bucket, which it does when
+`enable_s3_server_access_logging = true` and `access_logging_bucket = null`. Otherwise, run only the first command.
+
+If you deploy this module directly as the root module (for example, with Terragrunt), drop the leading
+`module.<MODULE NAME>.` from the addresses.
 
 ## Sample Usage
 
@@ -38,7 +62,7 @@ It can also be used directly when configuring cross account access, for example 
 
 module "cloudtrail_bucket" {
 
-  source = "git::git@github.com:gruntwork-io/terraform-aws-security.git//modules/cloudtrail-bucket?ref=v1.9.0"
+  source = "git::git@github.com:gruntwork-io/terraform-aws-security.git//modules/cloudtrail-bucket?ref=v1.10.0"
 
   # ----------------------------------------------------------------------------------------------------
   # REQUIRED VARIABLES
@@ -98,6 +122,22 @@ module "cloudtrail_bucket" {
   # The name to assign to the CloudTrail 'trail' that will be used to track all
   # API calls in your AWS account.
   cloudtrail_trail_name = "full-account"
+
+  # Set to false to skip creating the bucket-level S3 Block Public Access
+  # configuration (aws_s3_bucket_public_access_block) for both the CloudTrail S3
+  # bucket and the access logs S3 bucket this module creates (the latter only
+  # exists when enable_s3_server_access_logging is true and
+  # access_logging_bucket is null). Only do this when public access is already
+  # blocked by other means, such as account-level S3 Block Public Access or an
+  # organization policy, for example when a Service Control Policy denies
+  # s3:PutBucketPublicAccessBlock. New S3 buckets have all four Block Public
+  # Access settings enabled by default, so skipping this resource does not open
+  # up a new bucket, but this module will no longer manage those settings or
+  # correct drift in them. Switching this from true to false on existing buckets
+  # makes Terraform delete their Block Public Access configuration; to stop
+  # managing it while leaving it in place, run 'terraform state rm' on those
+  # resources first (see this module's README for the resource addresses).
+  create_public_access_block = true
 
   # Set to false to have this module skip creating resources. This weird
   # parameter exists solely because Terraform does not support conditional
@@ -223,7 +263,7 @@ module "cloudtrail_bucket" {
 # ------------------------------------------------------------------------------------------------------
 
 terraform {
-  source = "git::git@github.com:gruntwork-io/terraform-aws-security.git//modules/cloudtrail-bucket?ref=v1.9.0"
+  source = "git::git@github.com:gruntwork-io/terraform-aws-security.git//modules/cloudtrail-bucket?ref=v1.10.0"
 }
 
 inputs = {
@@ -286,6 +326,22 @@ inputs = {
   # The name to assign to the CloudTrail 'trail' that will be used to track all
   # API calls in your AWS account.
   cloudtrail_trail_name = "full-account"
+
+  # Set to false to skip creating the bucket-level S3 Block Public Access
+  # configuration (aws_s3_bucket_public_access_block) for both the CloudTrail S3
+  # bucket and the access logs S3 bucket this module creates (the latter only
+  # exists when enable_s3_server_access_logging is true and
+  # access_logging_bucket is null). Only do this when public access is already
+  # blocked by other means, such as account-level S3 Block Public Access or an
+  # organization policy, for example when a Service Control Policy denies
+  # s3:PutBucketPublicAccessBlock. New S3 buckets have all four Block Public
+  # Access settings enabled by default, so skipping this resource does not open
+  # up a new bucket, but this module will no longer manage those settings or
+  # correct drift in them. Switching this from true to false on existing buckets
+  # makes Terraform delete their Block Public Access configuration; to stop
+  # managing it while leaving it in place, run 'terraform state rm' on those
+  # resources first (see this module's README for the resource addresses).
+  create_public_access_block = true
 
   # Set to false to have this module skip creating resources. This weird
   # parameter exists solely because Terraform does not support conditional
@@ -595,6 +651,15 @@ The name to assign to the CloudTrail 'trail' that will be used to track all API 
 
 </HclListItemDescription>
 <HclListItemDefaultValue defaultValue="&quot;full-account&quot;"/>
+</HclListItem>
+
+<HclListItem name="create_public_access_block" requirement="optional" type="bool">
+<HclListItemDescription>
+
+Set to false to skip creating the bucket-level S3 Block Public Access configuration (aws_s3_bucket_public_access_block) for both the CloudTrail S3 bucket and the access logs S3 bucket this module creates (the latter only exists when enable_s3_server_access_logging is true and access_logging_bucket is null). Only do this when public access is already blocked by other means, such as account-level S3 Block Public Access or an organization policy, for example when a Service Control Policy denies s3:PutBucketPublicAccessBlock. New S3 buckets have all four Block Public Access settings enabled by default, so skipping this resource does not open up a new bucket, but this module will no longer manage those settings or correct drift in them. Switching this from true to false on existing buckets makes Terraform delete their Block Public Access configuration; to stop managing it while leaving it in place, run 'terraform state rm' on those resources first (see this module's README for the resource addresses).
+
+</HclListItemDescription>
+<HclListItemDefaultValue defaultValue="true"/>
 </HclListItem>
 
 <HclListItem name="create_resources" requirement="optional" type="bool">
@@ -950,11 +1015,11 @@ The name of the S3 bucket where cloudtrail logs are delivered.
 <!-- ##DOCS-SOURCER-START
 {
   "originalSources": [
-    "https://github.com/gruntwork-io/terraform-aws-security/tree/v1.9.0/modules/cloudtrail-bucket/readme.md",
-    "https://github.com/gruntwork-io/terraform-aws-security/tree/v1.9.0/modules/cloudtrail-bucket/variables.tf",
-    "https://github.com/gruntwork-io/terraform-aws-security/tree/v1.9.0/modules/cloudtrail-bucket/outputs.tf"
+    "https://github.com/gruntwork-io/terraform-aws-security/tree/v1.10.0/modules/cloudtrail-bucket/readme.md",
+    "https://github.com/gruntwork-io/terraform-aws-security/tree/v1.10.0/modules/cloudtrail-bucket/variables.tf",
+    "https://github.com/gruntwork-io/terraform-aws-security/tree/v1.10.0/modules/cloudtrail-bucket/outputs.tf"
   ],
   "sourcePlugin": "module-catalog-api",
-  "hash": "39c5891ce6b6b1b5aa9a06455f4fbec5"
+  "hash": "53a028f0722c20df2d66363352fb405e"
 }
 ##DOCS-SOURCER-END -->
