@@ -405,7 +405,7 @@ account_factory {
 
     If set to true, Pipelines does not plan a newly vended account's baseline on the pull request that baselines it. The baseline is applied when the pull request is merged.
 
-    This must be set if your organization's plan role does not have permission to assume `AWSControlTowerExecution`. See [Skipping the new account plan](/2.0/docs/accountfactory/architecture/security-controls#skipping-the-new-account-plan).
+    This must be set if your organization's plan role does not have permission to assume `AWSControlTowerExecution`. See [AWSControlTowerExecution and account baseline plans](/2.0/docs/accountfactory/architecture/security-controls#awscontroltowerexecution-and-account-baseline-plans).
 
   </HclListItemDescription>
   <HclListItemDefaultValue defaultValue="false"/>
