@@ -9,13 +9,13 @@ import VersionBadge from '../../../../../src/components/VersionBadge.tsx';
 import { HclListItem, HclListItemDescription, HclListItemTypeDetails, HclListItemDefaultValue, HclGeneralListItem } from '../../../../../src/components/HclListItem.tsx';
 import { ModuleUsage } from "../../../../../src/components/ModuleUsage";
 
-<VersionBadge repoTitle="Security Modules" version="1.9.0" lastModifiedVersion="1.7.0"/>
+<VersionBadge repoTitle="Security Modules" version=".1.11.0" lastModifiedVersion="1.10.0"/>
 
 # Private S3 Bucket
 
-<a href="https://github.com/gruntwork-io/terraform-aws-security/tree/v1.9.0/modules/private-s3-bucket" className="link-button" title="View the source code for this module in GitHub.">View Source</a>
+<a href="https://github.com/gruntwork-io/terraform-aws-security/tree/v.1.11.0/modules/private-s3-bucket" className="link-button" title="View the source code for this module in GitHub.">View Source</a>
 
-<a href="https://github.com/gruntwork-io/terraform-aws-security/releases/tag/v1.7.0" className="link-button" title="Release notes for only versions which impacted this module.">Release Notes</a>
+<a href="https://github.com/gruntwork-io/terraform-aws-security/releases/tag/v1.10.0" className="link-button" title="Release notes for only versions which impacted this module.">Release Notes</a>
 
 This module can be used to create and manage an [Amazon S3](https://aws.amazon.com/s3/) bucket that enforces
 best practices for private access:
@@ -23,6 +23,27 @@ best practices for private access:
 *   No public access: all public access is completely blocked.
 *   Encryption at rest: server-side encryption is enabled, optionally with a custom KMS key.
 *   Encryption in transit: the bucket can only be accessed over TLS.
+
+## How do you use this module when bucket-level Block Public Access is denied?
+
+Some organizations block public access to S3 at the account or organization level, and use a Service Control Policy
+(SCP) to deny `s3:PutBucketPublicAccessBlock` so that nobody can change those settings on individual buckets. In those
+environments, creating the `aws_s3_bucket_public_access_block` resource fails with an `AccessDenied` error.
+
+To use this module in such an environment, set `create_public_access_block = false`. The module will then skip the
+bucket-level Block Public Access configuration. Keep the following in mind:
+
+*   Only do this when public access is blocked by other means, such as
+    [account-level S3 Block Public Access](https://docs.aws.amazon.com/AmazonS3/latest/userguide/configuring-block-public-access-account.html)
+    (see the [s3-account-public-access-block module](https://github.com/gruntwork-io/terraform-aws-security/tree/v.1.11.0/modules/s3-account-public-access-block)).
+*   New S3 buckets have all four Block Public Access settings enabled by default, so skipping this resource does not open
+    up a new bucket. However, this module will no longer manage those settings or correct drift in them.
+*   If you switch an existing bucket from `true` to `false`, Terraform will delete the bucket's Block Public Access
+    configuration (and under an SCP like the one above, that deletion is also denied). To stop managing the configuration
+    while leaving it in place, remove the resource from state before you apply:
+    ```
+    terraform state rm 'module.<MODULE NAME>.aws_s3_bucket_public_access_block.public_access[0]'
+    ```
 
 ## How do you enable MFA Delete?
 
@@ -86,7 +107,7 @@ aws-vault exec --no-session root-prod -- ./mfa-delete.sh --account-id 2264865421
 
 module "private_s_3_bucket" {
 
-  source = "git::git@github.com:gruntwork-io/terraform-aws-security.git//modules/private-s3-bucket?ref=v1.9.0"
+  source = "git::git@github.com:gruntwork-io/terraform-aws-security.git//modules/private-s3-bucket?ref=v.1.11.0"
 
   # ----------------------------------------------------------------------------------------------------
   # REQUIRED VARIABLES
@@ -149,6 +170,19 @@ module "private_s_3_bucket" {
 
   # CORS rules to set on this S3 bucket
   cors_rules = []
+
+  # Set to false to skip creating the bucket-level S3 Block Public Access
+  # configuration (aws_s3_bucket_public_access_block) for this bucket. Only do
+  # this when public access is already blocked by other means, such as
+  # account-level S3 Block Public Access or an organization policy, for example
+  # when a Service Control Policy denies s3:PutBucketPublicAccessBlock. New S3
+  # buckets have all four Block Public Access settings enabled by default, so
+  # skipping this resource does not open up a new bucket, but this module will
+  # no longer manage those settings or correct drift in them. Switching this
+  # from true to false on an existing bucket makes Terraform delete the bucket's
+  # Block Public Access configuration; to stop managing it while leaving it in
+  # place, run 'terraform state rm' on the resource first.
+  create_public_access_block = true
 
   # When true, provision an IAM role that allows various source buckets to
   # replicate to this bucket. Note that this setting should be used if you
@@ -309,7 +343,7 @@ module "private_s_3_bucket" {
 # ------------------------------------------------------------------------------------------------------
 
 terraform {
-  source = "git::git@github.com:gruntwork-io/terraform-aws-security.git//modules/private-s3-bucket?ref=v1.9.0"
+  source = "git::git@github.com:gruntwork-io/terraform-aws-security.git//modules/private-s3-bucket?ref=v.1.11.0"
 }
 
 inputs = {
@@ -375,6 +409,19 @@ inputs = {
 
   # CORS rules to set on this S3 bucket
   cors_rules = []
+
+  # Set to false to skip creating the bucket-level S3 Block Public Access
+  # configuration (aws_s3_bucket_public_access_block) for this bucket. Only do
+  # this when public access is already blocked by other means, such as
+  # account-level S3 Block Public Access or an organization policy, for example
+  # when a Service Control Policy denies s3:PutBucketPublicAccessBlock. New S3
+  # buckets have all four Block Public Access settings enabled by default, so
+  # skipping this resource does not open up a new bucket, but this module will
+  # no longer manage those settings or correct drift in them. Switching this
+  # from true to false on an existing bucket makes Terraform delete the bucket's
+  # Block Public Access configuration; to stop managing it while leaving it in
+  # place, run 'terraform state rm' on the resource first.
+  create_public_access_block = true
 
   # When true, provision an IAM role that allows various source buckets to
   # replicate to this bucket. Note that this setting should be used if you
@@ -767,6 +814,15 @@ Any types represent complex values of variable type. For details, please consult
 </details>
 
 </HclGeneralListItem>
+</HclListItem>
+
+<HclListItem name="create_public_access_block" requirement="optional" type="bool">
+<HclListItemDescription>
+
+Set to false to skip creating the bucket-level S3 Block Public Access configuration (aws_s3_bucket_public_access_block) for this bucket. Only do this when public access is already blocked by other means, such as account-level S3 Block Public Access or an organization policy, for example when a Service Control Policy denies s3:PutBucketPublicAccessBlock. New S3 buckets have all four Block Public Access settings enabled by default, so skipping this resource does not open up a new bucket, but this module will no longer manage those settings or correct drift in them. Switching this from true to false on an existing bucket makes Terraform delete the bucket's Block Public Access configuration; to stop managing it while leaving it in place, run 'terraform state rm' on the resource first.
+
+</HclListItemDescription>
+<HclListItemDefaultValue defaultValue="true"/>
 </HclListItem>
 
 <HclListItem name="create_replication_iam_role_to_bucket" requirement="optional" type="bool">
@@ -1215,11 +1271,11 @@ The name of an IAM role that can be used to configure replication from various s
 <!-- ##DOCS-SOURCER-START
 {
   "originalSources": [
-    "https://github.com/gruntwork-io/terraform-aws-security/tree/v1.9.0/modules/private-s3-bucket/readme.md",
-    "https://github.com/gruntwork-io/terraform-aws-security/tree/v1.9.0/modules/private-s3-bucket/variables.tf",
-    "https://github.com/gruntwork-io/terraform-aws-security/tree/v1.9.0/modules/private-s3-bucket/outputs.tf"
+    "https://github.com/gruntwork-io/terraform-aws-security/tree/v.1.11.0/modules/private-s3-bucket/readme.md",
+    "https://github.com/gruntwork-io/terraform-aws-security/tree/v.1.11.0/modules/private-s3-bucket/variables.tf",
+    "https://github.com/gruntwork-io/terraform-aws-security/tree/v.1.11.0/modules/private-s3-bucket/outputs.tf"
   ],
   "sourcePlugin": "module-catalog-api",
-  "hash": "d8051d7cc434f3021702176596a6e409"
+  "hash": "661c9d0e034b250828c18a60ba87f9d3"
 }
 ##DOCS-SOURCER-END -->
