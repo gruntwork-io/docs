@@ -86,13 +86,17 @@ function index_docs() {
   # In order to add plugins to this list just space separate them.
   ALGOLIA_APP_ID="$ALGOLIA_APPLICATION_ID" ALGOLIA_API_KEY="$api_key" ALGOLIA_INDEX_PREFIX="$index_prefix" yarn regenerate --plugins docs-indexer module-catalog-api-index service-catalog-api-index
 
-  # Update Algolia index using docsearch-scraper. This is the old method of indexing. We are temporarily running this
-  # alongside the docs-sourcer index.
+  # Update the Algolia index behind the site's search with the DocSearch scraper. Algolia publishes no image for
+  # the scraper, so build one from its source at a pinned commit.
+  local -r scraper_image="docsearch-scraper"
+  local -r scraper_source="https://github.com/algolia/docsearch-scraper.git#70509a564fe76b34ab28a81189ee5abd99b1a440"
+  docker build --tag "$scraper_image" --file - "$scraper_source" < "$(dirname "${BASH_SOURCE[0]}")/docsearch-scraper/Dockerfile"
+
   docker run \
     --env ALGOLIA_APP_ID="$ALGOLIA_APPLICATION_ID" \
     --env ALGOLIA_API_KEY="$api_key" \
     --env "CONFIG=$(cat $config | jq -r tostring)" \
-    algolia/docsearch-scraper
+    "$scraper_image"
 }
 
 index_docs "$@"
