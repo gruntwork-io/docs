@@ -9,15 +9,15 @@ import VersionBadge from '../../../../../src/components/VersionBadge.tsx';
 import { HclListItem, HclListItemDescription, HclListItemTypeDetails, HclListItemDefaultValue, HclGeneralListItem } from '../../../../../src/components/HclListItem.tsx';
 import { ModuleUsage } from "../../../../../src/components/ModuleUsage";
 
-<VersionBadge repoTitle="Security Modules" version="1.9.0" lastModifiedVersion="1.9.0"/>
+<VersionBadge repoTitle="Security Modules" version=".1.11.0" lastModifiedVersion=".1.11.0"/>
 
 # AWS Config Multi Region Module
 
-<a href="https://github.com/gruntwork-io/terraform-aws-security/tree/v1.9.0/modules/aws-config-multi-region" className="link-button" title="View the source code for this module in GitHub.">View Source</a>
+<a href="https://github.com/gruntwork-io/terraform-aws-security/tree/v.1.11.0/modules/aws-config-multi-region" className="link-button" title="View the source code for this module in GitHub.">View Source</a>
 
-<a href="https://github.com/gruntwork-io/terraform-aws-security/releases/tag/v1.9.0" className="link-button" title="Release notes for only versions which impacted this module.">Release Notes</a>
+<a href="https://github.com/gruntwork-io/terraform-aws-security/releases/tag/v.1.11.0" className="link-button" title="Release notes for only versions which impacted this module.">Release Notes</a>
 
-This module wraps the [aws-config core module](https://github.com/gruntwork-io/terraform-aws-security/tree/v1.9.0/modules/aws-config/README.md) to configure [AWS Config](https://aws.amazon.com/config/) in all enabled regions for the AWS Account, and optionally can aggregate AWS Config across multiple accounts.
+This module wraps the [aws-config core module](https://github.com/gruntwork-io/terraform-aws-security/tree/v.1.11.0/modules/aws-config/README.md) to configure [AWS Config](https://aws.amazon.com/config/) in all enabled regions for the AWS Account, and optionally can aggregate AWS Config across multiple accounts.
 
 ![multi account multi region aws config](/img/reference/modules/terraform-aws-security/aws-config-multi-region/multi-account-multi-region-aws-config.png)
 
@@ -45,25 +45,41 @@ This repo is a part of [the Gruntwork Infrastructure as Code Library](https://gr
 
 ### Core concepts
 
-*   Learn more about AWS Config in the [aws-config core module](https://github.com/gruntwork-io/terraform-aws-security/tree/v1.9.0/modules/aws-config/README.adoc).
+*   Learn more about AWS Config in the [aws-config core module](https://github.com/gruntwork-io/terraform-aws-security/tree/v.1.11.0/modules/aws-config/README.adoc).
 
-*   [How to use a multi-region module](https://github.com/gruntwork-io/terraform-aws-security/tree/v1.9.0/codegen/core-concepts.md#how-to-use-a-multi-region-module)
+*   [How to use a multi-region module](https://github.com/gruntwork-io/terraform-aws-security/tree/v.1.11.0/codegen/core-concepts.md#how-to-use-a-multi-region-module)
 
 ### Repo organization
 
-*   [modules](https://github.com/gruntwork-io/terraform-aws-security/tree/v1.9.0/modules): the main implementation code for this repo, broken down into multiple standalone, orthogonal submodules.
+*   [modules](https://github.com/gruntwork-io/terraform-aws-security/tree/v.1.11.0/modules): the main implementation code for this repo, broken down into multiple standalone, orthogonal submodules.
 
-*   [codegen](https://github.com/gruntwork-io/terraform-aws-security/tree/v1.9.0/codegen): Code generation utilities that help generate modules in this repo.
+*   [codegen](https://github.com/gruntwork-io/terraform-aws-security/tree/v.1.11.0/codegen): Code generation utilities that help generate modules in this repo.
 
-*   [examples](https://github.com/gruntwork-io/terraform-aws-security/tree/v1.9.0/examples): This folder contains working examples of how to use the submodules.
+*   [examples](https://github.com/gruntwork-io/terraform-aws-security/tree/v.1.11.0/examples): This folder contains working examples of how to use the submodules.
 
-*   [test](https://github.com/gruntwork-io/terraform-aws-security/tree/v1.9.0/test): Automated tests for the modules and examples.
+*   [test](https://github.com/gruntwork-io/terraform-aws-security/tree/v.1.11.0/test): Automated tests for the modules and examples.
 
 ## Deploy
 
 *   [How to configure a production-grade AWS account structure](https://docs.gruntwork.io/guides/build-it-yourself/landing-zone)
 
-*   [How does Config work with multiple AWS accounts and multiple regions?](https://github.com/gruntwork-io/terraform-aws-security/tree/v1.9.0/modules/aws-config-multi-region/core-concepts.md#how-does-config-work-with-multiple-aws-accounts-and-multiple-regions)
+*   [How does Config work with multiple AWS accounts and multiple regions?](https://github.com/gruntwork-io/terraform-aws-security/tree/v.1.11.0/modules/aws-config-multi-region/core-concepts.md#how-does-config-work-with-multiple-aws-accounts-and-multiple-regions)
+
+## Manage
+
+### How do you use this module when bucket-level Block Public Access is denied?
+
+If your organization blocks public access to S3 some other way, such as with account-level S3 Block Public Access, and denies `s3:PutBucketPublicAccessBlock` (for example, with a Service Control Policy), set `create_public_access_block = false`. This module then skips the bucket-level Block Public Access configuration for the AWS Config bucket it creates in the `global_recorder_region`. Before you do, read [How do you use this module when bucket-level Block Public Access is denied?](https://github.com/gruntwork-io/terraform-aws-security/tree/v.1.11.0/modules/private-s3-bucket/README.md#how-do-you-use-this-module-when-bucket-level-block-public-access-is-denied) in the private-s3-bucket module.
+
+If you switch an existing bucket from `true` to `false`, Terraform will delete its Block Public Access configuration. Under an SCP that denies `s3:PutBucketPublicAccessBlock`, that deletion is also denied, so the apply fails. To stop managing the configuration while leaving it in place, remove it from state before you apply:
+
+```bash
+terraform state rm 'module.<MODULE NAME>.module.aws_config_<REGION>.module.bucket.module.config_bucket.aws_s3_bucket_public_access_block.public_access[0]'
+```
+
+where `<REGION>` is your `global_recorder_region` with dashes replaced by underscores (for example, `us_east_1`). This module creates the bucket only in that region, so there is only one resource to remove.
+
+If you deploy this module directly as the root module (for example, with Terragrunt), drop the leading `module.<MODULE NAME>.` from the address.
 
 ## Sample Usage
 
@@ -78,7 +94,7 @@ This repo is a part of [the Gruntwork Infrastructure as Code Library](https://gr
 
 module "aws_config_multi_region" {
 
-  source = "git::git@github.com:gruntwork-io/terraform-aws-security.git//modules/aws-config-multi-region?ref=v1.9.0"
+  source = "git::git@github.com:gruntwork-io/terraform-aws-security.git//modules/aws-config-multi-region?ref=v.1.11.0"
 
   # ----------------------------------------------------------------------------------------------------
   # REQUIRED VARIABLES
@@ -153,6 +169,22 @@ module "aws_config_multi_region" {
   # account separately, which is inconvenient (but only slightly, since it's all
   # managed as code), but there are no dependency or ordering issues.
   create_account_rules = true
+
+  # Set to false to skip creating the bucket-level S3 Block Public Access
+  # configuration (aws_s3_bucket_public_access_block) for the AWS Config S3
+  # bucket this module creates in the global_recorder_region. Has no effect when
+  # should_create_s3_bucket is false. Only do this when public access is already
+  # blocked by other means, such as account-level S3 Block Public Access or an
+  # organization policy, for example when a Service Control Policy denies
+  # s3:PutBucketPublicAccessBlock. New S3 buckets have all four Block Public
+  # Access settings enabled by default, so skipping this resource does not open
+  # up a new bucket, but this module will no longer manage those settings or
+  # correct drift in them. Switching this from true to false on an existing
+  # bucket makes Terraform delete the bucket's Block Public Access
+  # configuration; to stop managing it while leaving it in place, run 'terraform
+  # state rm' on the resource first (see this module's README for the resource
+  # address).
+  create_public_access_block = true
 
   # Set to false to have this module skip creating resources. This weird
   # parameter exists solely because Terraform does not support conditional
@@ -454,7 +486,7 @@ module "aws_config_multi_region" {
 # ------------------------------------------------------------------------------------------------------
 
 terraform {
-  source = "git::git@github.com:gruntwork-io/terraform-aws-security.git//modules/aws-config-multi-region?ref=v1.9.0"
+  source = "git::git@github.com:gruntwork-io/terraform-aws-security.git//modules/aws-config-multi-region?ref=v.1.11.0"
 }
 
 inputs = {
@@ -532,6 +564,22 @@ inputs = {
   # account separately, which is inconvenient (but only slightly, since it's all
   # managed as code), but there are no dependency or ordering issues.
   create_account_rules = true
+
+  # Set to false to skip creating the bucket-level S3 Block Public Access
+  # configuration (aws_s3_bucket_public_access_block) for the AWS Config S3
+  # bucket this module creates in the global_recorder_region. Has no effect when
+  # should_create_s3_bucket is false. Only do this when public access is already
+  # blocked by other means, such as account-level S3 Block Public Access or an
+  # organization policy, for example when a Service Control Policy denies
+  # s3:PutBucketPublicAccessBlock. New S3 buckets have all four Block Public
+  # Access settings enabled by default, so skipping this resource does not open
+  # up a new bucket, but this module will no longer manage those settings or
+  # correct drift in them. Switching this from true to false on an existing
+  # bucket makes Terraform delete the bucket's Block Public Access
+  # configuration; to stop managing it while leaving it in place, run 'terraform
+  # state rm' on the resource first (see this module's README for the resource
+  # address).
+  create_public_access_block = true
 
   # Set to false to have this module skip creating resources. This weird
   # parameter exists solely because Terraform does not support conditional
@@ -978,6 +1026,15 @@ The maximum frequency with which AWS Config runs evaluations for the Â´PERIODICÂ
 <HclListItemDescription>
 
 Set to true to create the config rules at the account level or false to create them at the organization level. When you create rules at the organization level, you must run this module in the root account, and the rules will apply to EVERY account in the organization. This allows you to manage the rules centrally, which is convenient, but also has a dependency / ordering issue, as org level config rules require every child account to have an AWS Config Recorder already set up, which is very inconvenient (when adding a new account, you first have to leave the rules disabled for it, then create the account, apply a baseline to it that creates a Config Recorder, and then go back to the root and enable the rules). When creating rules at the account level, you have to create and manage the rules in each account separately, which is inconvenient (but only slightly, since it's all managed as code), but there are no dependency or ordering issues.
+
+</HclListItemDescription>
+<HclListItemDefaultValue defaultValue="true"/>
+</HclListItem>
+
+<HclListItem name="create_public_access_block" requirement="optional" type="bool">
+<HclListItemDescription>
+
+Set to false to skip creating the bucket-level S3 Block Public Access configuration (aws_s3_bucket_public_access_block) for the AWS Config S3 bucket this module creates in the global_recorder_region. Has no effect when should_create_s3_bucket is false. Only do this when public access is already blocked by other means, such as account-level S3 Block Public Access or an organization policy, for example when a Service Control Policy denies s3:PutBucketPublicAccessBlock. New S3 buckets have all four Block Public Access settings enabled by default, so skipping this resource does not open up a new bucket, but this module will no longer manage those settings or correct drift in them. Switching this from true to false on an existing bucket makes Terraform delete the bucket's Block Public Access configuration; to stop managing it while leaving it in place, run 'terraform state rm' on the resource first (see this module's README for the resource address).
 
 </HclListItemDescription>
 <HclListItemDefaultValue defaultValue="true"/>
@@ -1617,11 +1674,11 @@ The ARNs of the SNS Topic used by the config notifications.
 <!-- ##DOCS-SOURCER-START
 {
   "originalSources": [
-    "https://github.com/gruntwork-io/terraform-aws-security/tree/v1.9.0/modules/aws-config-multi-region/readme.adoc",
-    "https://github.com/gruntwork-io/terraform-aws-security/tree/v1.9.0/modules/aws-config-multi-region/variables.tf",
-    "https://github.com/gruntwork-io/terraform-aws-security/tree/v1.9.0/modules/aws-config-multi-region/outputs.tf"
+    "https://github.com/gruntwork-io/terraform-aws-security/tree/v.1.11.0/modules/aws-config-multi-region/readme.adoc",
+    "https://github.com/gruntwork-io/terraform-aws-security/tree/v.1.11.0/modules/aws-config-multi-region/variables.tf",
+    "https://github.com/gruntwork-io/terraform-aws-security/tree/v.1.11.0/modules/aws-config-multi-region/outputs.tf"
   ],
   "sourcePlugin": "module-catalog-api",
-  "hash": "dffa5caa892a54df22a1fb249cfcc99e"
+  "hash": "b5f2a5976a16e13ab1458496a9effbcd"
 }
 ##DOCS-SOURCER-END -->

@@ -9,19 +9,39 @@ import VersionBadge from '../../../../../src/components/VersionBadge.tsx';
 import { HclListItem, HclListItemDescription, HclListItemTypeDetails, HclListItemDefaultValue, HclGeneralListItem } from '../../../../../src/components/HclListItem.tsx';
 import { ModuleUsage } from "../../../../../src/components/ModuleUsage";
 
-<VersionBadge repoTitle="Security Modules" version="1.9.0" lastModifiedVersion="1.9.0"/>
+<VersionBadge repoTitle="Security Modules" version=".1.11.0" lastModifiedVersion=".1.11.0"/>
 
 # AWS Config Bucket
 
-<a href="https://github.com/gruntwork-io/terraform-aws-security/tree/v1.9.0/modules/aws-config-bucket" className="link-button" title="View the source code for this module in GitHub.">View Source</a>
+<a href="https://github.com/gruntwork-io/terraform-aws-security/tree/v.1.11.0/modules/aws-config-bucket" className="link-button" title="View the source code for this module in GitHub.">View Source</a>
 
-<a href="https://github.com/gruntwork-io/terraform-aws-security/releases/tag/v1.9.0" className="link-button" title="Release notes for only versions which impacted this module.">Release Notes</a>
+<a href="https://github.com/gruntwork-io/terraform-aws-security/releases/tag/v.1.11.0" className="link-button" title="Release notes for only versions which impacted this module.">Release Notes</a>
 
 This module creates an S3 bucket for storing AWS Config data, including all the appropriate lifecycle, encryption, and
 permission settings for AWS Config.
 
-This module is not meant to be used directly. Instead, it's used under the hood in the [aws-config](https://github.com/gruntwork-io/terraform-aws-security/tree/v1.9.0/modules/aws-config)
-and [account-baseline-root](https://github.com/gruntwork-io/terraform-aws-security/tree/v1.9.0/modules/account-baseline-root) modules. Please see those modules for more information.
+This module is not meant to be used directly. Instead, it's used under the hood in the [aws-config](https://github.com/gruntwork-io/terraform-aws-security/tree/v.1.11.0/modules/aws-config)
+and [account-baseline-root](https://github.com/gruntwork-io/terraform-aws-security/tree/v.1.11.0/modules/account-baseline-root) modules. Please see those modules for more information.
+
+## How do you use this module when bucket-level Block Public Access is denied?
+
+If your organization blocks public access to S3 some other way, such as with account-level S3 Block Public Access, and
+denies `s3:PutBucketPublicAccessBlock` (for example, with a Service Control Policy), set
+`create_public_access_block = false`. This module then skips the bucket-level Block Public Access configuration for
+the AWS Config bucket. Before you do, read
+[How do you use this module when bucket-level Block Public Access is denied?](https://github.com/gruntwork-io/terraform-aws-security/tree/v.1.11.0/modules/private-s3-bucket/README.md#how-do-you-use-this-module-when-bucket-level-block-public-access-is-denied)
+in the private-s3-bucket module.
+
+If you switch an existing bucket from `true` to `false`, Terraform will delete its Block Public Access configuration.
+Under an SCP that denies `s3:PutBucketPublicAccessBlock`, that deletion is also denied, so the apply fails. To stop
+managing the configuration while leaving it in place, remove it from state before you apply:
+
+```
+terraform state rm 'module.<MODULE NAME>.module.config_bucket.aws_s3_bucket_public_access_block.public_access[0]'
+```
+
+If you deploy this module directly as the root module (for example, with Terragrunt), drop the leading
+`module.<MODULE NAME>.` from the address.
 
 ## Sample Usage
 
@@ -36,7 +56,7 @@ and [account-baseline-root](https://github.com/gruntwork-io/terraform-aws-securi
 
 module "aws_config_bucket" {
 
-  source = "git::git@github.com:gruntwork-io/terraform-aws-security.git//modules/aws-config-bucket?ref=v1.9.0"
+  source = "git::git@github.com:gruntwork-io/terraform-aws-security.git//modules/aws-config-bucket?ref=v.1.11.0"
 
   # ----------------------------------------------------------------------------------------------------
   # REQUIRED VARIABLES
@@ -57,6 +77,21 @@ module "aws_config_bucket" {
   # A prefix (i.e., folder path) to use for all access logs stored in
   # access_logging_bucket. Only used if access_logging_enabled is true.
   access_logging_prefix = null
+
+  # Set to false to skip creating the bucket-level S3 Block Public Access
+  # configuration (aws_s3_bucket_public_access_block) for the AWS Config S3
+  # bucket this module creates. Only do this when public access is already
+  # blocked by other means, such as account-level S3 Block Public Access or an
+  # organization policy, for example when a Service Control Policy denies
+  # s3:PutBucketPublicAccessBlock. New S3 buckets have all four Block Public
+  # Access settings enabled by default, so skipping this resource does not open
+  # up a new bucket, but this module will no longer manage those settings or
+  # correct drift in them. Switching this from true to false on an existing
+  # bucket makes Terraform delete the bucket's Block Public Access
+  # configuration; to stop managing it while leaving it in place, run 'terraform
+  # state rm' on the resource first (see this module's README for the resource
+  # address).
+  create_public_access_block = true
 
   # Set to false to have this module skip creating resources. This weird
   # parameter exists solely because Terraform does not support conditional
@@ -162,7 +197,7 @@ module "aws_config_bucket" {
 # ------------------------------------------------------------------------------------------------------
 
 terraform {
-  source = "git::git@github.com:gruntwork-io/terraform-aws-security.git//modules/aws-config-bucket?ref=v1.9.0"
+  source = "git::git@github.com:gruntwork-io/terraform-aws-security.git//modules/aws-config-bucket?ref=v.1.11.0"
 }
 
 inputs = {
@@ -186,6 +221,21 @@ inputs = {
   # A prefix (i.e., folder path) to use for all access logs stored in
   # access_logging_bucket. Only used if access_logging_enabled is true.
   access_logging_prefix = null
+
+  # Set to false to skip creating the bucket-level S3 Block Public Access
+  # configuration (aws_s3_bucket_public_access_block) for the AWS Config S3
+  # bucket this module creates. Only do this when public access is already
+  # blocked by other means, such as account-level S3 Block Public Access or an
+  # organization policy, for example when a Service Control Policy denies
+  # s3:PutBucketPublicAccessBlock. New S3 buckets have all four Block Public
+  # Access settings enabled by default, so skipping this resource does not open
+  # up a new bucket, but this module will no longer manage those settings or
+  # correct drift in them. Switching this from true to false on an existing
+  # bucket makes Terraform delete the bucket's Block Public Access
+  # configuration; to stop managing it while leaving it in place, run 'terraform
+  # state rm' on the resource first (see this module's README for the resource
+  # address).
+  create_public_access_block = true
 
   # Set to false to have this module skip creating resources. This weird
   # parameter exists solely because Terraform does not support conditional
@@ -320,6 +370,15 @@ A prefix (i.e., folder path) to use for all access logs stored in access_logging
 
 </HclListItemDescription>
 <HclListItemDefaultValue defaultValue="null"/>
+</HclListItem>
+
+<HclListItem name="create_public_access_block" requirement="optional" type="bool">
+<HclListItemDescription>
+
+Set to false to skip creating the bucket-level S3 Block Public Access configuration (aws_s3_bucket_public_access_block) for the AWS Config S3 bucket this module creates. Only do this when public access is already blocked by other means, such as account-level S3 Block Public Access or an organization policy, for example when a Service Control Policy denies s3:PutBucketPublicAccessBlock. New S3 buckets have all four Block Public Access settings enabled by default, so skipping this resource does not open up a new bucket, but this module will no longer manage those settings or correct drift in them. Switching this from true to false on an existing bucket makes Terraform delete the bucket's Block Public Access configuration; to stop managing it while leaving it in place, run 'terraform state rm' on the resource first (see this module's README for the resource address).
+
+</HclListItemDescription>
+<HclListItemDefaultValue defaultValue="true"/>
 </HclListItem>
 
 <HclListItem name="create_resources" requirement="optional" type="bool">
@@ -523,11 +582,11 @@ The name of the S3 bucket used by AWS Config to store configuration items.
 <!-- ##DOCS-SOURCER-START
 {
   "originalSources": [
-    "https://github.com/gruntwork-io/terraform-aws-security/tree/v1.9.0/modules/aws-config-bucket/readme.md",
-    "https://github.com/gruntwork-io/terraform-aws-security/tree/v1.9.0/modules/aws-config-bucket/variables.tf",
-    "https://github.com/gruntwork-io/terraform-aws-security/tree/v1.9.0/modules/aws-config-bucket/outputs.tf"
+    "https://github.com/gruntwork-io/terraform-aws-security/tree/v.1.11.0/modules/aws-config-bucket/readme.md",
+    "https://github.com/gruntwork-io/terraform-aws-security/tree/v.1.11.0/modules/aws-config-bucket/variables.tf",
+    "https://github.com/gruntwork-io/terraform-aws-security/tree/v.1.11.0/modules/aws-config-bucket/outputs.tf"
   ],
   "sourcePlugin": "module-catalog-api",
-  "hash": "91e8408ba5d2c709a1294cc15a854785"
+  "hash": "7298a42e2491e8e7ef44ec4bfd6d987a"
 }
 ##DOCS-SOURCER-END -->
