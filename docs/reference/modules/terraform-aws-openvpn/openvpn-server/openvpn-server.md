@@ -9,11 +9,11 @@ import VersionBadge from '../../../../../src/components/VersionBadge.tsx';
 import { HclListItem, HclListItemDescription, HclListItemTypeDetails, HclListItemDefaultValue, HclGeneralListItem } from '../../../../../src/components/HclListItem.tsx';
 import { ModuleUsage } from "../../../../../src/components/ModuleUsage";
 
-<VersionBadge repoTitle="Open VPN Package Infrastructure Package" version="1.0.0" lastModifiedVersion="1.0.0"/>
+<VersionBadge repoTitle="Open VPN Package Infrastructure Package" version="1.1.0" lastModifiedVersion="1.0.0"/>
 
 # OpenVPN Server Module
 
-<a href="https://github.com/gruntwork-io/terraform-aws-openvpn/tree/v1.0.0/modules/openvpn-server" className="link-button" title="View the source code for this module in GitHub.">View Source</a>
+<a href="https://github.com/gruntwork-io/terraform-aws-openvpn/tree/v1.1.0/modules/openvpn-server" className="link-button" title="View the source code for this module in GitHub.">View Source</a>
 
 <a href="https://github.com/gruntwork-io/terraform-aws-openvpn/releases/tag/v1.0.0" className="link-button" title="Release notes for only versions which impacted this module.">Release Notes</a>
 
@@ -83,7 +83,7 @@ resource "aws_iam_policy_attachment" "attachment" {
 
 ## What if I want to enable MFA?
 
-The scripts [init-openvpn](https://github.com/gruntwork-io/terraform-aws-openvpn/tree/v1.0.0/modules/init-openvpn) and [install-openvpn](https://github.com/gruntwork-io/terraform-aws-openvpn/tree/v1.0.0/modules/install-openvpn) support setting up the
+The scripts [init-openvpn](https://github.com/gruntwork-io/terraform-aws-openvpn/tree/v1.1.0/modules/init-openvpn) and [install-openvpn](https://github.com/gruntwork-io/terraform-aws-openvpn/tree/v1.1.0/modules/install-openvpn) support setting up the
 [duo_openvpn](https://github.com/duosecurity/duo_openvpn) plugin for 2FA authentication. To enable the duo plugin, you
 need to:
 
@@ -96,7 +96,7 @@ need to:
     `--duo-skey`, and `--duo-host` to configure the integration key, secret key, and API hostname respectively. You can
     obtain these by following [the Duo setup instructions for OpenVPN](https://duo.com/docs/openvpn).
 
-See the [packer-duo](https://github.com/gruntwork-io/terraform-aws-openvpn/tree/v1.0.0/modules/examples/packer-duo) and [openvpn-host-duo](https://github.com/gruntwork-io/terraform-aws-openvpn/tree/v1.0.0/modules/examples/openvpn-host-duo) examples for an
+See the [packer-duo](https://github.com/gruntwork-io/terraform-aws-openvpn/tree/v1.1.0/modules/examples/packer-duo) and [openvpn-host-duo](https://github.com/gruntwork-io/terraform-aws-openvpn/tree/v1.1.0/modules/examples/openvpn-host-duo) examples for an
 example configuration to deploy the OpenVPN server with Duo enabled.
 
 Once the plugin is setup, all authentication for the client will result in a password prompt. To authenticate, you pass
@@ -117,7 +117,7 @@ exactly match the duo username.
 
 module "openvpn_server" {
 
-  source = "git::git@github.com:gruntwork-io/terraform-aws-openvpn.git//modules/openvpn-server?ref=v1.0.0"
+  source = "git::git@github.com:gruntwork-io/terraform-aws-openvpn.git//modules/openvpn-server?ref=v1.1.0"
 
   # ----------------------------------------------------------------------------------------------------
   # REQUIRED VARIABLES
@@ -227,6 +227,15 @@ module "openvpn_server" {
   # for accessing the SQS queue for requesting and revoking OpenVPN
   # certificates.
   create_iam_groups = true
+
+  # Set to false to skip creating the bucket-level S3 Block Public Access
+  # configuration (aws_s3_bucket_public_access_block) for the S3 buckets this
+  # module creates (the backup bucket and, if created, the S3 server access logs
+  # bucket). Use this when a Service Control Policy denies
+  # s3:PutBucketPublicAccessBlock. Before switching an existing bucket from true
+  # to false, run 'terraform state rm' on that resource, or Terraform will try
+  # to delete it.
+  create_public_access_block = true
 
   # If true, the launched EC2 instance will be EBS-optimized. Note that for most
   # instance types, EBS optimization does not incur additional cost, and that
@@ -365,7 +374,7 @@ module "openvpn_server" {
 # ------------------------------------------------------------------------------------------------------
 
 terraform {
-  source = "git::git@github.com:gruntwork-io/terraform-aws-openvpn.git//modules/openvpn-server?ref=v1.0.0"
+  source = "git::git@github.com:gruntwork-io/terraform-aws-openvpn.git//modules/openvpn-server?ref=v1.1.0"
 }
 
 inputs = {
@@ -478,6 +487,15 @@ inputs = {
   # for accessing the SQS queue for requesting and revoking OpenVPN
   # certificates.
   create_iam_groups = true
+
+  # Set to false to skip creating the bucket-level S3 Block Public Access
+  # configuration (aws_s3_bucket_public_access_block) for the S3 buckets this
+  # module creates (the backup bucket and, if created, the S3 server access logs
+  # bucket). Use this when a Service Control Policy denies
+  # s3:PutBucketPublicAccessBlock. Before switching an existing bucket from true
+  # to false, run 'terraform state rm' on that resource, or Terraform will try
+  # to delete it.
+  create_public_access_block = true
 
   # If true, the launched EC2 instance will be EBS-optimized. Note that for most
   # instance types, EBS optimization does not incur additional cost, and that
@@ -826,6 +844,15 @@ When true, create default IAM Groups that you can use to manage permissions for 
 <HclListItemDefaultValue defaultValue="true"/>
 </HclListItem>
 
+<HclListItem name="create_public_access_block" requirement="optional" type="bool">
+<HclListItemDescription>
+
+Set to false to skip creating the bucket-level S3 Block Public Access configuration (aws_s3_bucket_public_access_block) for the S3 buckets this module creates (the backup bucket and, if created, the S3 server access logs bucket). Use this when a Service Control Policy denies s3:PutBucketPublicAccessBlock. Before switching an existing bucket from true to false, run 'terraform state rm' on that resource, or Terraform will try to delete it.
+
+</HclListItemDescription>
+<HclListItemDefaultValue defaultValue="true"/>
+</HclListItem>
+
 <HclListItem name="ebs_optimized" requirement="optional" type="bool">
 <HclListItemDescription>
 
@@ -1123,11 +1150,11 @@ The base64-encoded User Data script to run on the server when it is booting. Thi
 <!-- ##DOCS-SOURCER-START
 {
   "originalSources": [
-    "https://github.com/gruntwork-io/terraform-aws-openvpn/tree/v1.0.0/modules/openvpn-server/readme.md",
-    "https://github.com/gruntwork-io/terraform-aws-openvpn/tree/v1.0.0/modules/openvpn-server/variables.tf",
-    "https://github.com/gruntwork-io/terraform-aws-openvpn/tree/v1.0.0/modules/openvpn-server/outputs.tf"
+    "https://github.com/gruntwork-io/terraform-aws-openvpn/tree/v1.1.0/modules/openvpn-server/readme.md",
+    "https://github.com/gruntwork-io/terraform-aws-openvpn/tree/v1.1.0/modules/openvpn-server/variables.tf",
+    "https://github.com/gruntwork-io/terraform-aws-openvpn/tree/v1.1.0/modules/openvpn-server/outputs.tf"
   ],
   "sourcePlugin": "module-catalog-api",
-  "hash": "13317d8a36920f5bca32041dc0571a1f"
+  "hash": "ccd0770f67b7bbdd8238a5e90f9a3a00"
 }
 ##DOCS-SOURCER-END -->
