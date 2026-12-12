@@ -16,11 +16,11 @@ import TabItem from '@theme/TabItem';
 import VersionBadge from '../../../../src/components/VersionBadge.tsx';
 import { HclListItem, HclListItemDescription, HclListItemTypeDetails, HclListItemDefaultValue, HclGeneralListItem } from '../../../../src/components/HclListItem.tsx';
 
-<VersionBadge version="2.23.0" lastModifiedVersion="2.4.0"/>
+<VersionBadge version="2.25.0" lastModifiedVersion="2.4.0"/>
 
 # Application Load Balancer
 
-<a href="https://github.com/gruntwork-io/terraform-aws-service-catalog/tree/v2.23.0/modules/networking/alb" className="link-button" title="View the source code for this service in GitHub.">View Source</a>
+<a href="https://github.com/gruntwork-io/terraform-aws-service-catalog/tree/v2.25.0/modules/networking/alb" className="link-button" title="View the source code for this service in GitHub.">View Source</a>
 
 <a href="https://github.com/gruntwork-io/terraform-aws-service-catalog/releases?q=networking%2Falb" className="link-button" title="Release notes for only versions which impacted this service.">Release Notes</a>
 
@@ -62,7 +62,7 @@ If you’ve never used the Service Catalog before, make sure to read
 
 If you just want to try this repo out for experimenting and learning, check out the following resources:
 
-*   [examples/for-learning-and-testing folder](https://github.com/gruntwork-io/terraform-aws-service-catalog/tree/v2.23.0/examples/for-learning-and-testing): The
+*   [examples/for-learning-and-testing folder](https://github.com/gruntwork-io/terraform-aws-service-catalog/tree/v2.25.0/examples/for-learning-and-testing): The
     `examples/for-learning-and-testing` folder contains standalone sample code optimized for learning, experimenting, and
     testing (but not direct production usage).
 
@@ -70,7 +70,7 @@ If you just want to try this repo out for experimenting and learning, check out 
 
 If you want to deploy this repo in production, check out the following resources:
 
-*   [examples/for-production folder](https://github.com/gruntwork-io/terraform-aws-service-catalog/tree/v2.23.0/examples/for-production): The `examples/for-production` folder contains sample code
+*   [examples/for-production folder](https://github.com/gruntwork-io/terraform-aws-service-catalog/tree/v2.25.0/examples/for-production): The `examples/for-production` folder contains sample code
     optimized for direct usage in production. This is code from the
     [Gruntwork Reference Architecture](https://gruntwork.io/reference-architecture), and it shows you how we build an
     end-to-end, integrated tech stack on top of the Gruntwork Service Catalog.
@@ -89,7 +89,7 @@ If you want to deploy this repo in production, check out the following resources
 
 module "alb" {
 
-  source = "git::git@github.com:gruntwork-io/terraform-aws-service-catalog.git//modules/networking/alb?ref=v2.23.0"
+  source = "git::git@github.com:gruntwork-io/terraform-aws-service-catalog.git//modules/networking/alb?ref=v2.25.0"
 
   # ----------------------------------------------------------------------------------------------------
   # REQUIRED VARIABLES
@@ -165,6 +165,14 @@ module "alb" {
   # allowed.If var.allow_all_outbound is true, then the cidr blocks passed in
   # through this var are allowed for outbound traffic.
   allow_outbound_to_cidr_blocks = ["0.0.0.0/0"]
+
+  # Set to false to skip creating the bucket-level S3 Block Public Access
+  # configuration (aws_s3_bucket_public_access_block) for the ALB access logs S3
+  # bucket. Use this when a Service Control Policy denies
+  # s3:PutBucketPublicAccessBlock. Before switching an existing bucket from true
+  # to false, run 'terraform state rm' on that resource, or Terraform will try
+  # to delete it.
+  create_public_access_block = true
 
   # Set to true to create a Route 53 DNS A record for this ALB?
   create_route53_entry = false
@@ -298,7 +306,7 @@ module "alb" {
 # ------------------------------------------------------------------------------------------------------
 
 terraform {
-  source = "git::git@github.com:gruntwork-io/terraform-aws-service-catalog.git//modules/networking/alb?ref=v2.23.0"
+  source = "git::git@github.com:gruntwork-io/terraform-aws-service-catalog.git//modules/networking/alb?ref=v2.25.0"
 }
 
 inputs = {
@@ -377,6 +385,14 @@ inputs = {
   # allowed.If var.allow_all_outbound is true, then the cidr blocks passed in
   # through this var are allowed for outbound traffic.
   allow_outbound_to_cidr_blocks = ["0.0.0.0/0"]
+
+  # Set to false to skip creating the bucket-level S3 Block Public Access
+  # configuration (aws_s3_bucket_public_access_block) for the ALB access logs S3
+  # bucket. Use this when a Service Control Policy denies
+  # s3:PutBucketPublicAccessBlock. Before switching an existing bucket from true
+  # to false, run 'terraform state rm' on that resource, or Terraform will try
+  # to delete it.
+  create_public_access_block = true
 
   # Set to true to create a Route 53 DNS A record for this ALB?
   create_route53_entry = false
@@ -668,6 +684,15 @@ The CIDR-formatted IP Address ranges from which this ALB will allow outgoing req
 <HclListItemDefaultValue defaultValue="[
   &quot;0.0.0.0/0&quot;
 ]"/>
+</HclListItem>
+
+<HclListItem name="create_public_access_block" requirement="optional" type="bool">
+<HclListItemDescription>
+
+Set to false to skip creating the bucket-level S3 Block Public Access configuration (aws_s3_bucket_public_access_block) for the ALB access logs S3 bucket. Use this when a Service Control Policy denies s3:PutBucketPublicAccessBlock. Before switching an existing bucket from true to false, run 'terraform state rm' on that resource, or Terraform will try to delete it.
+
+</HclListItemDescription>
+<HclListItemDefaultValue defaultValue="true"/>
 </HclListItem>
 
 <HclListItem name="create_route53_entry" requirement="optional" type="bool">
@@ -1055,11 +1080,11 @@ The AWS-managed DNS name assigned to the ALB.
 <!-- ##DOCS-SOURCER-START
 {
   "originalSources": [
-    "https://github.com/gruntwork-io/terraform-aws-service-catalog/tree/v2.23.0/modules/networking/alb/README.md",
-    "https://github.com/gruntwork-io/terraform-aws-service-catalog/tree/v2.23.0/modules/networking/alb/variables.tf",
-    "https://github.com/gruntwork-io/terraform-aws-service-catalog/tree/v2.23.0/modules/networking/alb/outputs.tf"
+    "https://github.com/gruntwork-io/terraform-aws-service-catalog/tree/v2.25.0/modules/networking/alb/README.md",
+    "https://github.com/gruntwork-io/terraform-aws-service-catalog/tree/v2.25.0/modules/networking/alb/variables.tf",
+    "https://github.com/gruntwork-io/terraform-aws-service-catalog/tree/v2.25.0/modules/networking/alb/outputs.tf"
   ],
   "sourcePlugin": "service-catalog-api",
-  "hash": "e8c59360efc9c69a21895a8c6b65de82"
+  "hash": "4456e7714a0b6f3a445ff1c7a6db2067"
 }
 ##DOCS-SOURCER-END -->

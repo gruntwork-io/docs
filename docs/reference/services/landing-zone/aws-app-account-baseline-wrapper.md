@@ -16,11 +16,11 @@ import TabItem from '@theme/TabItem';
 import VersionBadge from '../../../../src/components/VersionBadge.tsx';
 import { HclListItem, HclListItemDescription, HclListItemTypeDetails, HclListItemDefaultValue, HclGeneralListItem } from '../../../../src/components/HclListItem.tsx';
 
-<VersionBadge version="2.23.0" lastModifiedVersion="0.126.2"/>
+<VersionBadge version="2.25.0" lastModifiedVersion="0.126.2"/>
 
 # Account Baseline for app accounts
 
-<a href="https://github.com/gruntwork-io/terraform-aws-service-catalog/tree/v2.23.0/modules/landingzone/account-baseline-app" className="link-button" title="View the source code for this service in GitHub.">View Source</a>
+<a href="https://github.com/gruntwork-io/terraform-aws-service-catalog/tree/v2.25.0/modules/landingzone/account-baseline-app" className="link-button" title="View the source code for this service in GitHub.">View Source</a>
 
 <a href="https://github.com/gruntwork-io/terraform-aws-service-catalog/releases?q=landingzone%2Faccount-baseline-app" className="link-button" title="Release notes for only versions which impacted this service.">Release Notes</a>
 
@@ -57,13 +57,13 @@ If you’ve never used the Service Catalog before, make sure to read
 
 *   Learn more about each individual module, click the link in the [Features](#features) section.
 *   [How to configure a production-grade AWS account structure](https://docs.gruntwork.io/guides/build-it-yourself/landing-zone/)
-*   [How to use multi-region services](https://github.com/gruntwork-io/terraform-aws-service-catalog/tree/v2.23.0/modules/landingzone/account-baseline-root/core-concepts.md#how-to-use-multi-region-services)
+*   [How to use multi-region services](https://github.com/gruntwork-io/terraform-aws-service-catalog/tree/v2.25.0/modules/landingzone/account-baseline-root/core-concepts.md#how-to-use-multi-region-services)
 
 ### Repo organization
 
-*   [modules](https://github.com/gruntwork-io/terraform-aws-service-catalog/tree/v2.23.0/modules): the main implementation code for this repo, broken down into multiple standalone, orthogonal submodules.
-*   [examples](https://github.com/gruntwork-io/terraform-aws-service-catalog/tree/v2.23.0/examples): This folder contains working examples of how to use the submodules.
-*   [test](https://github.com/gruntwork-io/terraform-aws-service-catalog/tree/v2.23.0/test): Automated tests for the modules and examples.
+*   [modules](https://github.com/gruntwork-io/terraform-aws-service-catalog/tree/v2.25.0/modules): the main implementation code for this repo, broken down into multiple standalone, orthogonal submodules.
+*   [examples](https://github.com/gruntwork-io/terraform-aws-service-catalog/tree/v2.25.0/examples): This folder contains working examples of how to use the submodules.
+*   [test](https://github.com/gruntwork-io/terraform-aws-service-catalog/tree/v2.25.0/test): Automated tests for the modules and examples.
 
 ## Deploy
 
@@ -71,7 +71,7 @@ If you’ve never used the Service Catalog before, make sure to read
 
 If you just want to try this repo out for experimenting and learning, check out the following resources:
 
-*   [examples/for-learning-and-testing/landingzone folder](https://github.com/gruntwork-io/terraform-aws-service-catalog/tree/v2.23.0/examples/for-learning-and-testing/landingzone): The
+*   [examples/for-learning-and-testing/landingzone folder](https://github.com/gruntwork-io/terraform-aws-service-catalog/tree/v2.25.0/examples/for-learning-and-testing/landingzone): The
     `examples/for-learning-and-testing/landingzone` folder contains standalone sample code optimized for learning,
     experimenting, and testing (but not direct production usage).
 
@@ -79,7 +79,7 @@ If you just want to try this repo out for experimenting and learning, check out 
 
 If you want to deploy this repo in production, check out the following resources:
 
-*   [examples/for-production folder](https://github.com/gruntwork-io/terraform-aws-service-catalog/tree/v2.23.0/examples/for-production): The `examples/for-production` folder contains sample code
+*   [examples/for-production folder](https://github.com/gruntwork-io/terraform-aws-service-catalog/tree/v2.25.0/examples/for-production): The `examples/for-production` folder contains sample code
     optimized for direct usage in production. This is code from the
     [Gruntwork Reference Architecture](https://gruntwork.io/reference-architecture/), and it shows you how we build an
     end-to-end integrated tech stack on top of the Gruntwork Service Catalog.
@@ -100,7 +100,7 @@ If you want to deploy this repo in production, check out the following resources
 
 module "account_baseline_app" {
 
-  source = "git::git@github.com:gruntwork-io/terraform-aws-service-catalog.git//modules/landingzone/account-baseline-app?ref=v2.23.0"
+  source = "git::git@github.com:gruntwork-io/terraform-aws-service-catalog.git//modules/landingzone/account-baseline-app?ref=v2.25.0"
 
   # ----------------------------------------------------------------------------------------------------
   # REQUIRED VARIABLES
@@ -280,6 +280,14 @@ module "account_baseline_app" {
   # itself for local debugging.
   cloudtrail_cloudwatch_logs_group_name = "cloudtrail-logs"
 
+  # Set to false to skip creating the bucket-level S3 Block Public Access
+  # configuration (aws_s3_bucket_public_access_block) for the CloudTrail S3
+  # bucket. Use this when a Service Control Policy denies
+  # s3:PutBucketPublicAccessBlock. Before switching an existing bucket from true
+  # to false, run 'terraform state rm' on that resource, or Terraform will try
+  # to delete it.
+  cloudtrail_create_public_access_block = true
+
   # If true, logging of data events will be enabled.
   cloudtrail_data_logging_enabled = false
 
@@ -430,6 +438,14 @@ module "account_baseline_app" {
   # to use account-level rules because org-level rules create a chicken-and-egg
   # problem with creating new accounts.
   config_create_account_rules = true
+
+  # Set to false to skip creating the bucket-level S3 Block Public Access
+  # configuration (aws_s3_bucket_public_access_block) for the AWS Config S3
+  # bucket. Use this when a Service Control Policy denies
+  # s3:PutBucketPublicAccessBlock. Before switching an existing bucket from true
+  # to false, run 'terraform state rm' on that resource, or Terraform will try
+  # to delete it.
+  config_create_public_access_block = true
 
   # Optional KMS key to use for encrypting S3 objects on the AWS Config delivery
   # channel for an externally managed S3 bucket. This must belong to the same
@@ -689,6 +705,14 @@ module "account_baseline_app" {
   # writes from manually-enabled regions. See
   # https://docs.aws.amazon.com/guardduty/latest/ug/guardduty_exportfindings.html#guardduty_exportfindings-s3-policies
   guardduty_findings_allowed_regions = []
+
+  # Set to false to skip creating the bucket-level S3 Block Public Access
+  # configuration (aws_s3_bucket_public_access_block) for the GuardDuty findings
+  # S3 bucket. Use this when a Service Control Policy denies
+  # s3:PutBucketPublicAccessBlock. Before switching an existing bucket from true
+  # to false, run 'terraform state rm' on that resource, or Terraform will try
+  # to delete it.
+  guardduty_findings_create_public_access_block = true
 
   # Whether or not to enable automatic annual rotation of the KMS key. Defaults
   # to true.
@@ -950,7 +974,7 @@ module "account_baseline_app" {
 # ------------------------------------------------------------------------------------------------------
 
 terraform {
-  source = "git::git@github.com:gruntwork-io/terraform-aws-service-catalog.git//modules/landingzone/account-baseline-app?ref=v2.23.0"
+  source = "git::git@github.com:gruntwork-io/terraform-aws-service-catalog.git//modules/landingzone/account-baseline-app?ref=v2.25.0"
 }
 
 inputs = {
@@ -1133,6 +1157,14 @@ inputs = {
   # itself for local debugging.
   cloudtrail_cloudwatch_logs_group_name = "cloudtrail-logs"
 
+  # Set to false to skip creating the bucket-level S3 Block Public Access
+  # configuration (aws_s3_bucket_public_access_block) for the CloudTrail S3
+  # bucket. Use this when a Service Control Policy denies
+  # s3:PutBucketPublicAccessBlock. Before switching an existing bucket from true
+  # to false, run 'terraform state rm' on that resource, or Terraform will try
+  # to delete it.
+  cloudtrail_create_public_access_block = true
+
   # If true, logging of data events will be enabled.
   cloudtrail_data_logging_enabled = false
 
@@ -1283,6 +1315,14 @@ inputs = {
   # to use account-level rules because org-level rules create a chicken-and-egg
   # problem with creating new accounts.
   config_create_account_rules = true
+
+  # Set to false to skip creating the bucket-level S3 Block Public Access
+  # configuration (aws_s3_bucket_public_access_block) for the AWS Config S3
+  # bucket. Use this when a Service Control Policy denies
+  # s3:PutBucketPublicAccessBlock. Before switching an existing bucket from true
+  # to false, run 'terraform state rm' on that resource, or Terraform will try
+  # to delete it.
+  config_create_public_access_block = true
 
   # Optional KMS key to use for encrypting S3 objects on the AWS Config delivery
   # channel for an externally managed S3 bucket. This must belong to the same
@@ -1542,6 +1582,14 @@ inputs = {
   # writes from manually-enabled regions. See
   # https://docs.aws.amazon.com/guardduty/latest/ug/guardduty_exportfindings.html#guardduty_exportfindings-s3-policies
   guardduty_findings_allowed_regions = []
+
+  # Set to false to skip creating the bucket-level S3 Block Public Access
+  # configuration (aws_s3_bucket_public_access_block) for the GuardDuty findings
+  # S3 bucket. Use this when a Service Control Policy denies
+  # s3:PutBucketPublicAccessBlock. Before switching an existing bucket from true
+  # to false, run 'terraform state rm' on that resource, or Terraform will try
+  # to delete it.
+  guardduty_findings_create_public_access_block = true
 
   # Whether or not to enable automatic annual rotation of the KMS key. Defaults
   # to true.
@@ -2199,6 +2247,15 @@ Specify the name of the CloudWatch Logs group to publish the CloudTrail logs to.
 <HclListItemDefaultValue defaultValue="&quot;cloudtrail-logs&quot;"/>
 </HclListItem>
 
+<HclListItem name="cloudtrail_create_public_access_block" requirement="optional" type="bool">
+<HclListItemDescription>
+
+Set to false to skip creating the bucket-level S3 Block Public Access configuration (aws_s3_bucket_public_access_block) for the CloudTrail S3 bucket. Use this when a Service Control Policy denies s3:PutBucketPublicAccessBlock. Before switching an existing bucket from true to false, run 'terraform state rm' on that resource, or Terraform will try to delete it.
+
+</HclListItemDescription>
+<HclListItemDefaultValue defaultValue="true"/>
+</HclListItem>
+
 <HclListItem name="cloudtrail_data_logging_enabled" requirement="optional" type="bool">
 <HclListItemDescription>
 
@@ -2501,6 +2558,15 @@ If the S3 bucket and SNS topics used for AWS Config live in a different AWS acco
 <HclListItemDescription>
 
 Set to true to create AWS Config rules directly in this account. Set false to not create any Config rules in this account (i.e., if you created the rules at the organization level already). We recommend setting this to true to use account-level rules because org-level rules create a chicken-and-egg problem with creating new accounts.
+
+</HclListItemDescription>
+<HclListItemDefaultValue defaultValue="true"/>
+</HclListItem>
+
+<HclListItem name="config_create_public_access_block" requirement="optional" type="bool">
+<HclListItemDescription>
+
+Set to false to skip creating the bucket-level S3 Block Public Access configuration (aws_s3_bucket_public_access_block) for the AWS Config S3 bucket. Use this when a Service Control Policy denies s3:PutBucketPublicAccessBlock. Before switching an existing bucket from true to false, run 'terraform state rm' on that resource, or Terraform will try to delete it.
 
 </HclListItemDescription>
 <HclListItemDefaultValue defaultValue="true"/>
@@ -2985,6 +3051,15 @@ The AWS regions that are allowed to write to the GuardDuty findings S3 bucket. T
 
 </HclListItemDescription>
 <HclListItemDefaultValue defaultValue="[]"/>
+</HclListItem>
+
+<HclListItem name="guardduty_findings_create_public_access_block" requirement="optional" type="bool">
+<HclListItemDescription>
+
+Set to false to skip creating the bucket-level S3 Block Public Access configuration (aws_s3_bucket_public_access_block) for the GuardDuty findings S3 bucket. Use this when a Service Control Policy denies s3:PutBucketPublicAccessBlock. Before switching an existing bucket from true to false, run 'terraform state rm' on that resource, or Terraform will try to delete it.
+
+</HclListItemDescription>
+<HclListItemDefaultValue defaultValue="true"/>
 </HclListItem>
 
 <HclListItem name="guardduty_findings_enable_key_rotation" requirement="optional" type="bool">
@@ -4118,11 +4193,11 @@ A map of ARNs of the service linked roles created from <a href="#service_linked_
 <!-- ##DOCS-SOURCER-START
 {
   "originalSources": [
-    "https://github.com/gruntwork-io/terraform-aws-service-catalog/tree/v2.23.0/modules/landingzone/account-baseline-app/README.md",
-    "https://github.com/gruntwork-io/terraform-aws-service-catalog/tree/v2.23.0/modules/landingzone/account-baseline-app/variables.tf",
-    "https://github.com/gruntwork-io/terraform-aws-service-catalog/tree/v2.23.0/modules/landingzone/account-baseline-app/outputs.tf"
+    "https://github.com/gruntwork-io/terraform-aws-service-catalog/tree/v2.25.0/modules/landingzone/account-baseline-app/README.md",
+    "https://github.com/gruntwork-io/terraform-aws-service-catalog/tree/v2.25.0/modules/landingzone/account-baseline-app/variables.tf",
+    "https://github.com/gruntwork-io/terraform-aws-service-catalog/tree/v2.25.0/modules/landingzone/account-baseline-app/outputs.tf"
   ],
   "sourcePlugin": "service-catalog-api",
-  "hash": "e9d848f0cf411e44e90203a6e6413a0c"
+  "hash": "460b6142b6e34c39d9c5e119ca9f726d"
 }
 ##DOCS-SOURCER-END -->
