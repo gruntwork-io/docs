@@ -329,6 +329,14 @@ module "control_tower_security_account_baseline" {
   # https://docs.aws.amazon.com/guardduty/latest/ug/guardduty_exportfindings.html#guardduty_exportfindings-s3-policies
   guardduty_findings_allowed_regions = []
 
+  # Set to false to skip creating the bucket-level S3 Block Public Access
+  # configuration (aws_s3_bucket_public_access_block) for the GuardDuty findings
+  # S3 bucket. Use this when a Service Control Policy denies
+  # s3:PutBucketPublicAccessBlock. Before switching an existing bucket from true
+  # to false, run 'terraform state rm' on that resource, or Terraform will try
+  # to delete it.
+  guardduty_findings_create_public_access_block = true
+
   # Whether or not to enable automatic annual rotation of the KMS key. Defaults
   # to true.
   guardduty_findings_enable_key_rotation = true
@@ -594,6 +602,14 @@ module "control_tower_security_account_baseline" {
   # entries will not be encrypted unless a key is provided with
   # var.macie_cloudwatch_log_group_kms_key_id.
   macie_create_logs_kms_key = false
+
+  # Set to false to skip creating the bucket-level S3 Block Public Access
+  # configuration (aws_s3_bucket_public_access_block) for the Macie discovery
+  # results S3 bucket. Use this when a Service Control Policy denies
+  # s3:PutBucketPublicAccessBlock. Before switching an existing bucket from true
+  # to false, run 'terraform state rm' on that resource, or Terraform will try
+  # to delete it.
+  macie_create_public_access_block = true
 
   # The number of days to keep around the KMS Customer managed Key for
   # encrypting sensitive discovery results after it has been marked for
@@ -1102,6 +1118,14 @@ inputs = {
   # https://docs.aws.amazon.com/guardduty/latest/ug/guardduty_exportfindings.html#guardduty_exportfindings-s3-policies
   guardduty_findings_allowed_regions = []
 
+  # Set to false to skip creating the bucket-level S3 Block Public Access
+  # configuration (aws_s3_bucket_public_access_block) for the GuardDuty findings
+  # S3 bucket. Use this when a Service Control Policy denies
+  # s3:PutBucketPublicAccessBlock. Before switching an existing bucket from true
+  # to false, run 'terraform state rm' on that resource, or Terraform will try
+  # to delete it.
+  guardduty_findings_create_public_access_block = true
+
   # Whether or not to enable automatic annual rotation of the KMS key. Defaults
   # to true.
   guardduty_findings_enable_key_rotation = true
@@ -1367,6 +1391,14 @@ inputs = {
   # entries will not be encrypted unless a key is provided with
   # var.macie_cloudwatch_log_group_kms_key_id.
   macie_create_logs_kms_key = false
+
+  # Set to false to skip creating the bucket-level S3 Block Public Access
+  # configuration (aws_s3_bucket_public_access_block) for the Macie discovery
+  # results S3 bucket. Use this when a Service Control Policy denies
+  # s3:PutBucketPublicAccessBlock. Before switching an existing bucket from true
+  # to false, run 'terraform state rm' on that resource, or Terraform will try
+  # to delete it.
+  macie_create_public_access_block = true
 
   # The number of days to keep around the KMS Customer managed Key for
   # encrypting sensitive discovery results after it has been marked for
@@ -2140,6 +2172,15 @@ The AWS regions that are allowed to write to the GuardDuty findings S3 bucket. T
 
 </HclListItemDescription>
 <HclListItemDefaultValue defaultValue="[]"/>
+</HclListItem>
+
+<HclListItem name="guardduty_findings_create_public_access_block" requirement="optional" type="bool">
+<HclListItemDescription>
+
+Set to false to skip creating the bucket-level S3 Block Public Access configuration (aws_s3_bucket_public_access_block) for the GuardDuty findings S3 bucket. Use this when a Service Control Policy denies s3:PutBucketPublicAccessBlock. Before switching an existing bucket from true to false, run 'terraform state rm' on that resource, or Terraform will try to delete it.
+
+</HclListItemDescription>
+<HclListItemDefaultValue defaultValue="true"/>
 </HclListItem>
 
 <HclListItem name="guardduty_findings_enable_key_rotation" requirement="optional" type="bool">
@@ -3016,6 +3057,15 @@ Set to true to create a KMS key to encrypt Macie log entries. If false, log entr
 <HclListItemDefaultValue defaultValue="false"/>
 </HclListItem>
 
+<HclListItem name="macie_create_public_access_block" requirement="optional" type="bool">
+<HclListItemDescription>
+
+Set to false to skip creating the bucket-level S3 Block Public Access configuration (aws_s3_bucket_public_access_block) for the Macie discovery results S3 bucket. Use this when a Service Control Policy denies s3:PutBucketPublicAccessBlock. Before switching an existing bucket from true to false, run 'terraform state rm' on that resource, or Terraform will try to delete it.
+
+</HclListItemDescription>
+<HclListItemDefaultValue defaultValue="true"/>
+</HclListItem>
+
 <HclListItem name="macie_discovery_results_kms_key_deletion_window_in_days" requirement="optional" type="number">
 <HclListItemDescription>
 
@@ -3623,6 +3673,6 @@ A map of usernames to that user's AWS Web Console password, encrypted with that 
     "https://github.com/gruntwork-io/terraform-aws-control-tower/tree/v2.2.0/modules/control-tower-security-account-baseline/outputs.tf"
   ],
   "sourcePlugin": "module-catalog-api",
-  "hash": "d84bd202792911d6f3bc042188d0ebd7"
+  "hash": "fe6f18c0f10c2b2b9d27d9d1ef56956f"
 }
 ##DOCS-SOURCER-END -->
