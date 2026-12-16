@@ -9,13 +9,13 @@ import VersionBadge from '../../../../../src/components/VersionBadge.tsx';
 import { HclListItem, HclListItemDescription, HclListItemTypeDetails, HclListItemDefaultValue, HclGeneralListItem } from '../../../../../src/components/HclListItem.tsx';
 import { ModuleUsage } from "../../../../../src/components/ModuleUsage";
 
-<VersionBadge repoTitle="Static Assets Modules" version="1.3.0" lastModifiedVersion="1.2.0"/>
+<VersionBadge repoTitle="Static Assets Modules" version="1.3.2" lastModifiedVersion="1.3.2"/>
 
 # S3 Static Website
 
-<a href="https://github.com/gruntwork-io/terraform-aws-static-assets/tree/v1.3.0/modules/s3-static-website" className="link-button" title="View the source code for this module in GitHub.">View Source</a>
+<a href="https://github.com/gruntwork-io/terraform-aws-static-assets/tree/v1.3.2/modules/s3-static-website" className="link-button" title="View the source code for this module in GitHub.">View Source</a>
 
-<a href="https://github.com/gruntwork-io/terraform-aws-static-assets/releases/tag/v1.2.0" className="link-button" title="Release notes for only versions which impacted this module.">Release Notes</a>
+<a href="https://github.com/gruntwork-io/terraform-aws-static-assets/releases/tag/v1.3.2" className="link-button" title="Release notes for only versions which impacted this module.">Release Notes</a>
 
 This module creates an AWS S3 bucket that can be used to host a static website. That is, the website can contain static HTML, CSS, JS, and images.
 
@@ -29,7 +29,7 @@ This module creates an AWS S3 bucket that can be used to host a static website. 
 
 *   Optionally configure a custom domain name for the website.
 
-*   Optionally deploy a CDN in front of S3 using the [s3-cloudfront module](https://github.com/gruntwork-io/terraform-aws-static-assets/tree/v1.3.0/modules/s3-cloudfront).
+*   Optionally deploy a CDN in front of S3 using the [s3-cloudfront module](https://github.com/gruntwork-io/terraform-aws-static-assets/tree/v1.3.2/modules/s3-cloudfront).
 
 ## Learn
 
@@ -37,23 +37,25 @@ The reason to serve static content from S3 rather than from your own app server 
 
 ### Core concepts
 
-*   [Quick Start](https://github.com/gruntwork-io/terraform-aws-static-assets/tree/v1.3.0/modules/s3-static-website/core-concepts.md#quick-start)
+*   [Quick Start](https://github.com/gruntwork-io/terraform-aws-static-assets/tree/v1.3.2/modules/s3-static-website/core-concepts.md#quick-start)
 
-*   [How to test the website](https://github.com/gruntwork-io/terraform-aws-static-assets/tree/v1.3.0/modules/s3-static-website/core-concepts.md#how-to-test-the-website)
+*   [How to test the website](https://github.com/gruntwork-io/terraform-aws-static-assets/tree/v1.3.2/modules/s3-static-website/core-concepts.md#how-to-test-the-website)
 
-*   [How to configure HTTPS (SSL) or a CDN?](https://github.com/gruntwork-io/terraform-aws-static-assets/tree/v1.3.0/modules/s3-static-website/core-concepts.md#how-to-configure-http)
+*   [How to configure HTTPS (SSL) or a CDN?](https://github.com/gruntwork-io/terraform-aws-static-assets/tree/v1.3.2/modules/s3-static-website/core-concepts.md#how-to-configure-http)
 
-*   [How to handle www + root domains](https://github.com/gruntwork-io/terraform-aws-static-assets/tree/v1.3.0/modules/s3-static-website/core-concepts.md#how-to-handle)
+*   [How to handle www + root domains](https://github.com/gruntwork-io/terraform-aws-static-assets/tree/v1.3.2/modules/s3-static-website/core-concepts.md#how-to-handle)
 
-*   [How do I configure Cross Origin Resource Sharing (CORS)?](https://github.com/gruntwork-io/terraform-aws-static-assets/tree/v1.3.0/modules/s3-static-website/core-concepts.md#how-do-i-configure-cross-origin-resource-sharing-cors)
+*   [How do I configure Cross Origin Resource Sharing (CORS)?](https://github.com/gruntwork-io/terraform-aws-static-assets/tree/v1.3.2/modules/s3-static-website/core-concepts.md#how-do-i-configure-cross-origin-resource-sharing-cors)
+
+*   [How do I deploy when bucket-level Block Public Access is denied?](https://github.com/gruntwork-io/terraform-aws-static-assets/tree/v1.3.2/modules/s3-static-website/core-concepts.md#how-do-i-deploy-when-bucket-level-block-public-access-is-denied)
 
 ### Repo organization
 
-*   [modules](https://github.com/gruntwork-io/terraform-aws-static-assets/tree/v1.3.0/modules): The main implementation code for this repo, broken down into multiple standalone, orthogonal submodules.
+*   [modules](https://github.com/gruntwork-io/terraform-aws-static-assets/tree/v1.3.2/modules): The main implementation code for this repo, broken down into multiple standalone, orthogonal submodules.
 
-*   [examples](https://github.com/gruntwork-io/terraform-aws-static-assets/tree/v1.3.0/examples): This folder contains working examples of how to use the submodules.
+*   [examples](https://github.com/gruntwork-io/terraform-aws-static-assets/tree/v1.3.2/examples): This folder contains working examples of how to use the submodules.
 
-*   [test](https://github.com/gruntwork-io/terraform-aws-static-assets/tree/v1.3.0/test): Automated tests for the modules and examples.
+*   [test](https://github.com/gruntwork-io/terraform-aws-static-assets/tree/v1.3.2/test): Automated tests for the modules and examples.
 
 ## Deploy
 
@@ -61,7 +63,7 @@ The reason to serve static content from S3 rather than from your own app server 
 
 If you just want to try this repo out for experimenting and learning, check out the following resources:
 
-*   [Examples folder](https://github.com/gruntwork-io/terraform-aws-static-assets/tree/v1.3.0/examples): The `examples` folder contains sample code optimized for learning, experimenting, and testing (but not production usage).
+*   [Examples folder](https://github.com/gruntwork-io/terraform-aws-static-assets/tree/v1.3.2/examples): The `examples` folder contains sample code optimized for learning, experimenting, and testing (but not production usage).
 
 ### Production deployment
 
@@ -82,7 +84,7 @@ If you want to deploy this repo in production, check out the following resources
 
 module "s_3_static_website" {
 
-  source = "git::git@github.com:gruntwork-io/terraform-aws-static-assets.git//modules/s3-static-website?ref=v1.3.0"
+  source = "git::git@github.com:gruntwork-io/terraform-aws-static-assets.git//modules/s3-static-website?ref=v1.3.2"
 
   # ----------------------------------------------------------------------------------------------------
   # REQUIRED VARIABLES
@@ -152,6 +154,20 @@ module "s_3_static_website" {
   # documentation
   # https://www.terraform.io/docs/providers/aws/r/s3_bucket.html#using-cors.
   cors_rule = []
+
+  # Set to false to skip creating the bucket-level S3 Block Public Access
+  # configuration (aws_s3_bucket_public_access_block) on the buckets this module
+  # creates: the website or redirect bucket, and the access logs bucket. Only do
+  # this when public access is already blocked by other means, such as
+  # account-level S3 Block Public Access, for example when a Service Control
+  # Policy denies s3:PutBucketPublicAccessBlock. New S3 buckets have all four
+  # Block Public Access settings enabled by default, so this only works for a
+  # private website (var.restrict_access_to_cloudfront = true and
+  # var.should_redirect_all_requests = false): a public website or redirect
+  # bucket needs this module to turn those settings off. Switching this from
+  # true to false on existing buckets makes Terraform delete their Block Public
+  # Access configuration; see core-concepts.md for how to avoid that.
+  create_public_access_block = true
 
   # If set to true, create a DNS A Record in Route 53 with the domain name in
   # var.website_domain_name. If you're using CloudFront, you should configure
@@ -267,7 +283,7 @@ module "s_3_static_website" {
 # ------------------------------------------------------------------------------------------------------
 
 terraform {
-  source = "git::git@github.com:gruntwork-io/terraform-aws-static-assets.git//modules/s3-static-website?ref=v1.3.0"
+  source = "git::git@github.com:gruntwork-io/terraform-aws-static-assets.git//modules/s3-static-website?ref=v1.3.2"
 }
 
 inputs = {
@@ -340,6 +356,20 @@ inputs = {
   # documentation
   # https://www.terraform.io/docs/providers/aws/r/s3_bucket.html#using-cors.
   cors_rule = []
+
+  # Set to false to skip creating the bucket-level S3 Block Public Access
+  # configuration (aws_s3_bucket_public_access_block) on the buckets this module
+  # creates: the website or redirect bucket, and the access logs bucket. Only do
+  # this when public access is already blocked by other means, such as
+  # account-level S3 Block Public Access, for example when a Service Control
+  # Policy denies s3:PutBucketPublicAccessBlock. New S3 buckets have all four
+  # Block Public Access settings enabled by default, so this only works for a
+  # private website (var.restrict_access_to_cloudfront = true and
+  # var.should_redirect_all_requests = false): a public website or redirect
+  # bucket needs this module to turn those settings off. Switching this from
+  # true to false on existing buckets makes Terraform delete their Block Public
+  # Access configuration; see core-concepts.md for how to avoid that.
+  create_public_access_block = true
 
   # If set to true, create a DNS A Record in Route 53 with the domain name in
   # var.website_domain_name. If you're using CloudFront, you should configure
@@ -579,6 +609,15 @@ Any types represent complex values of variable type. For details, please consult
 
 </HclListItemTypeDetails>
 <HclListItemDefaultValue defaultValue="[]"/>
+</HclListItem>
+
+<HclListItem name="create_public_access_block" requirement="optional" type="bool">
+<HclListItemDescription>
+
+Set to false to skip creating the bucket-level S3 Block Public Access configuration (aws_s3_bucket_public_access_block) on the buckets this module creates: the website or redirect bucket, and the access logs bucket. Only do this when public access is already blocked by other means, such as account-level S3 Block Public Access, for example when a Service Control Policy denies s3:PutBucketPublicAccessBlock. New S3 buckets have all four Block Public Access settings enabled by default, so this only works for a private website (<a href="#restrict_access_to_cloudfront"><code>restrict_access_to_cloudfront</code></a> = true and <a href="#should_redirect_all_requests"><code>should_redirect_all_requests</code></a> = false): a public website or redirect bucket needs this module to turn those settings off. Switching this from true to false on existing buckets makes Terraform delete their Block Public Access configuration; see core-concepts.md for how to avoid that.
+
+</HclListItemDescription>
+<HclListItemDefaultValue defaultValue="true"/>
 </HclListItem>
 
 <HclListItem name="create_route53_entry" requirement="optional" type="bool">
@@ -859,11 +898,11 @@ A value that can be used to chain resources to depend on the website bucket bein
 <!-- ##DOCS-SOURCER-START
 {
   "originalSources": [
-    "https://github.com/gruntwork-io/terraform-aws-static-assets/tree/v1.3.0/modules/s3-static-website/readme.adoc",
-    "https://github.com/gruntwork-io/terraform-aws-static-assets/tree/v1.3.0/modules/s3-static-website/variables.tf",
-    "https://github.com/gruntwork-io/terraform-aws-static-assets/tree/v1.3.0/modules/s3-static-website/outputs.tf"
+    "https://github.com/gruntwork-io/terraform-aws-static-assets/tree/v1.3.2/modules/s3-static-website/readme.adoc",
+    "https://github.com/gruntwork-io/terraform-aws-static-assets/tree/v1.3.2/modules/s3-static-website/variables.tf",
+    "https://github.com/gruntwork-io/terraform-aws-static-assets/tree/v1.3.2/modules/s3-static-website/outputs.tf"
   ],
   "sourcePlugin": "module-catalog-api",
-  "hash": "6ee61b61bf110cb9d443c09ff423bfd7"
+  "hash": "fdc847987bb451dc9e58f617d204871a"
 }
 ##DOCS-SOURCER-END -->
