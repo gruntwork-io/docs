@@ -17,6 +17,7 @@ import CardGroup from "/src/components/CardGroup"
 <CardGroup cols={1} gap="1rem" stacked equalHeightRows={false} commonCardProps={{padding: "1.25rem"}}>
 
 <!-- START_DOCS_SOURCER_DYNAMIC_CONTENT id=gruntwork-releases-cards -->
+<Card title="Update to 2026-11" href="/guides/stay-up-to-date/releases/2026-11" />
 <Card title="Update to 2026-10" href="/guides/stay-up-to-date/releases/2026-10" />
 <Card title="Update to 2026-09" href="/guides/stay-up-to-date/releases/2026-09" />
 <Card title="Update to 2026-08" href="/guides/stay-up-to-date/releases/2026-08" />
@@ -31,7 +32,6 @@ import CardGroup from "/src/components/CardGroup"
 <Card title="Update to 2025-11" href="/guides/stay-up-to-date/releases/2025-11" />
 <Card title="Update to 2025-10" href="/guides/stay-up-to-date/releases/2025-10" />
 <Card title="Update to 2025-09" href="/guides/stay-up-to-date/releases/2025-09" />
-<Card title="Update to 2025-08" href="/guides/stay-up-to-date/releases/2025-08" />
 <Card title="See older releases" href="/guides/stay-up-to-date/releases" />
 <!-- END_DOCS_SOURCER_DYNAMIC_CONTENT -->
 
@@ -115,6 +115,6 @@ href="/guides/stay-up-to-date/cis/cis-1.5.0"
 <!-- ##DOCS-SOURCER-START
 {
   "sourcePlugin": "releases",
-  "hash": "4634a22958867d683bcc3f2d30ccc832"
+  "hash": "3c8058b19f9f409b99b71e8782e4c979"
 }
 ##DOCS-SOURCER-END -->
