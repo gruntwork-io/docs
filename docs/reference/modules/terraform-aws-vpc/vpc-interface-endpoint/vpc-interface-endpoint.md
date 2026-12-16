@@ -9,13 +9,13 @@ import VersionBadge from '../../../../../src/components/VersionBadge.tsx';
 import { HclListItem, HclListItemDescription, HclListItemTypeDetails, HclListItemDefaultValue, HclGeneralListItem } from '../../../../../src/components/HclListItem.tsx';
 import { ModuleUsage } from "../../../../../src/components/ModuleUsage";
 
-<VersionBadge repoTitle="VPC Modules" version="0.30.0" lastModifiedVersion="0.29.0"/>
+<VersionBadge repoTitle="VPC Modules" version="0.31.0" lastModifiedVersion="0.31.0"/>
 
 # Interface VPC Endpoint
 
-<a href="https://github.com/gruntwork-io/terraform-aws-vpc/tree/v0.30.0/modules/vpc-interface-endpoint" className="link-button" title="View the source code for this module in GitHub.">View Source</a>
+<a href="https://github.com/gruntwork-io/terraform-aws-vpc/tree/v0.31.0/modules/vpc-interface-endpoint" className="link-button" title="View the source code for this module in GitHub.">View Source</a>
 
-<a href="https://github.com/gruntwork-io/terraform-aws-vpc/releases/tag/v0.29.0" className="link-button" title="Release notes for only versions which impacted this module.">Release Notes</a>
+<a href="https://github.com/gruntwork-io/terraform-aws-vpc/releases/tag/v0.31.0" className="link-button" title="Release notes for only versions which impacted this module.">Release Notes</a>
 
 By default, if code running within your VPCs makes API calls to AWS (e.g., to fetch data from S3 or trigger a Lambda function), those API calls leave the VPC, and are routed via the public Internet. This Terraform Module launches VPC endpoints that allow code running within your VPCs to privately connect to AWS services and APIs without the traffic leaving the VPC and without going over the public Internet. Although all API calls to AWS are encrypted with TLS, VPC endpoints give you one extra layer of security by keeping your API calls within the AWS network.
 
@@ -96,6 +96,12 @@ return something like:
 
 This tells you that, to talk to the EC2 service, your code is using a regional endpoint that is private to your VPC,
 rather than routing out via the public Internet.
+
+### Amazon Managed Service for Prometheus
+
+Set `enable_aps_workspaces_endpoint = true` to create an endpoint for the
+[Prometheus-compatible APIs](https://docs.aws.amazon.com/prometheus/latest/userguide/AMP-and-interface-VPC.html)
+(`aps-workspaces`), including remote writes and queries. This endpoint does not cover the workspace management API (`aps`).
 
 ### Special behavior for the Cognito User Pools (cognito-idp) service
 
@@ -234,7 +240,7 @@ Not specifying a rule allows all traffic.
 
 ## Other VPC Core Concepts
 
-Learn about [Other VPC Core Concepts](https://github.com/gruntwork-io/terraform-aws-vpc/tree/v0.30.0/modules//_docs/vpc-core-concepts.md) like subnets and NAT Gateways.
+Learn about [Other VPC Core Concepts](https://github.com/gruntwork-io/terraform-aws-vpc/tree/v0.31.0/modules//_docs/vpc-core-concepts.md) like subnets and NAT Gateways.
 
 ## Sample Usage
 
@@ -249,7 +255,7 @@ Learn about [Other VPC Core Concepts](https://github.com/gruntwork-io/terraform-
 
 module "vpc_interface_endpoint" {
 
-  source = "git::git@github.com:gruntwork-io/terraform-aws-vpc.git//modules/vpc-interface-endpoint?ref=v0.30.0"
+  source = "git::git@github.com:gruntwork-io/terraform-aws-vpc.git//modules/vpc-interface-endpoint?ref=v0.31.0"
 
   # ----------------------------------------------------------------------------------------------------
   # REQUIRED VARIABLES
@@ -410,6 +416,28 @@ module "vpc_interface_endpoint" {
 
   # Tags for the AppStream STREAMING endpoint
   appstream_streaming_endpoint_tags = {}
+
+  # IAM policy to restrict access to Prometheus workspaces through this
+  # endpoint. If not specified, the default policy allows full access through
+  # the endpoint.
+  aps_workspaces_endpoint_policy = null
+
+  # Set to false if you don't want to associate a private hosted zone with the
+  # specified VPC for the Prometheus workspace endpoint.
+  aps_workspaces_endpoint_private_dns_enabled = true
+
+  # The ID of one or more security groups to associate with the network
+  # interface for the Prometheus workspace endpoint. If omitted,
+  # security_group_ids or the created HTTPS security group will be used.
+  aps_workspaces_endpoint_security_group_ids = []
+
+  # The IDs of subnets in which to create a network interface for the Prometheus
+  # workspace endpoint. Only a single subnet within an AZ is supported. If
+  # omitted, only subnet_ids will be used.
+  aps_workspaces_endpoint_subnet_ids = []
+
+  # Tags for the Prometheus workspace endpoint
+  aps_workspaces_endpoint_tags = {}
 
   # IAM policy to restrict what resources can call this endpoint. For example,
   # you can add an IAM policy that allows EC2 instances to talk to this endpoint
@@ -1263,6 +1291,10 @@ module "vpc_interface_endpoint" {
   # Set to true if you want to provision a AppStream STREAMING Endpoint within
   # the VPC
   enable_appstream_streaming_endpoint = false
+
+  # Set to true if you want to provision an Amazon Managed Service for
+  # Prometheus workspace endpoint within the VPC
+  enable_aps_workspaces_endpoint = false
 
   # Set to true if you want to provision a Athena Endpoint within the VPC
   enable_athena_endpoint = false
@@ -2249,7 +2281,7 @@ module "vpc_interface_endpoint" {
 # ------------------------------------------------------------------------------------------------------
 
 terraform {
-  source = "git::git@github.com:gruntwork-io/terraform-aws-vpc.git//modules/vpc-interface-endpoint?ref=v0.30.0"
+  source = "git::git@github.com:gruntwork-io/terraform-aws-vpc.git//modules/vpc-interface-endpoint?ref=v0.31.0"
 }
 
 inputs = {
@@ -2413,6 +2445,28 @@ inputs = {
 
   # Tags for the AppStream STREAMING endpoint
   appstream_streaming_endpoint_tags = {}
+
+  # IAM policy to restrict access to Prometheus workspaces through this
+  # endpoint. If not specified, the default policy allows full access through
+  # the endpoint.
+  aps_workspaces_endpoint_policy = null
+
+  # Set to false if you don't want to associate a private hosted zone with the
+  # specified VPC for the Prometheus workspace endpoint.
+  aps_workspaces_endpoint_private_dns_enabled = true
+
+  # The ID of one or more security groups to associate with the network
+  # interface for the Prometheus workspace endpoint. If omitted,
+  # security_group_ids or the created HTTPS security group will be used.
+  aps_workspaces_endpoint_security_group_ids = []
+
+  # The IDs of subnets in which to create a network interface for the Prometheus
+  # workspace endpoint. Only a single subnet within an AZ is supported. If
+  # omitted, only subnet_ids will be used.
+  aps_workspaces_endpoint_subnet_ids = []
+
+  # Tags for the Prometheus workspace endpoint
+  aps_workspaces_endpoint_tags = {}
 
   # IAM policy to restrict what resources can call this endpoint. For example,
   # you can add an IAM policy that allows EC2 instances to talk to this endpoint
@@ -3266,6 +3320,10 @@ inputs = {
   # Set to true if you want to provision a AppStream STREAMING Endpoint within
   # the VPC
   enable_appstream_streaming_endpoint = false
+
+  # Set to true if you want to provision an Amazon Managed Service for
+  # Prometheus workspace endpoint within the VPC
+  enable_aps_workspaces_endpoint = false
 
   # Set to true if you want to provision a Athena Endpoint within the VPC
   enable_athena_endpoint = false
@@ -4538,6 +4596,51 @@ The IDs of subnets in which to create a network interface for the AppStream STRE
 <HclListItemDescription>
 
 Tags for the AppStream STREAMING endpoint
+
+</HclListItemDescription>
+<HclListItemDefaultValue defaultValue="{}"/>
+</HclListItem>
+
+<HclListItem name="aps_workspaces_endpoint_policy" requirement="optional" type="string">
+<HclListItemDescription>
+
+IAM policy to restrict access to Prometheus workspaces through this endpoint. If not specified, the default policy allows full access through the endpoint.
+
+</HclListItemDescription>
+<HclListItemDefaultValue defaultValue="null"/>
+</HclListItem>
+
+<HclListItem name="aps_workspaces_endpoint_private_dns_enabled" requirement="optional" type="bool">
+<HclListItemDescription>
+
+Set to false if you don't want to associate a private hosted zone with the specified VPC for the Prometheus workspace endpoint.
+
+</HclListItemDescription>
+<HclListItemDefaultValue defaultValue="true"/>
+</HclListItem>
+
+<HclListItem name="aps_workspaces_endpoint_security_group_ids" requirement="optional" type="list(string)">
+<HclListItemDescription>
+
+The ID of one or more security groups to associate with the network interface for the Prometheus workspace endpoint. If omitted, security_group_ids or the created HTTPS security group will be used.
+
+</HclListItemDescription>
+<HclListItemDefaultValue defaultValue="[]"/>
+</HclListItem>
+
+<HclListItem name="aps_workspaces_endpoint_subnet_ids" requirement="optional" type="list(string)">
+<HclListItemDescription>
+
+The IDs of subnets in which to create a network interface for the Prometheus workspace endpoint. Only a single subnet within an AZ is supported. If omitted, only subnet_ids will be used.
+
+</HclListItemDescription>
+<HclListItemDefaultValue defaultValue="[]"/>
+</HclListItem>
+
+<HclListItem name="aps_workspaces_endpoint_tags" requirement="optional" type="map(string)">
+<HclListItemDescription>
+
+Tags for the Prometheus workspace endpoint
 
 </HclListItemDescription>
 <HclListItemDefaultValue defaultValue="{}"/>
@@ -6176,6 +6279,15 @@ Set to true if you want to provision a AppStream API Endpoint within the VPC
 <HclListItemDescription>
 
 Set to true if you want to provision a AppStream STREAMING Endpoint within the VPC
+
+</HclListItemDescription>
+<HclListItemDefaultValue defaultValue="false"/>
+</HclListItem>
+
+<HclListItem name="enable_aps_workspaces_endpoint" requirement="optional" type="bool">
+<HclListItemDescription>
+
+Set to true if you want to provision an Amazon Managed Service for Prometheus workspace endpoint within the VPC
 
 </HclListItemDescription>
 <HclListItemDefaultValue defaultValue="false"/>
@@ -8293,6 +8405,20 @@ If you have private dns enabled, then your streaming calls would automatically g
 <HclListItem name="appstream_streaming_network_interface_ids">
 </HclListItem>
 
+<HclListItem name="aps_workspaces_endpoint_id">
+</HclListItem>
+
+<HclListItem name="aps_workspaces_endpoint_url">
+<HclListItemDescription>
+
+DNS entries for the Prometheus workspace endpoint. If private DNS is enabled, Prometheus-compatible API calls automatically go through the VPC Endpoint. Otherwise, use an endpoint DNS name in the workspace URL.
+
+</HclListItemDescription>
+</HclListItem>
+
+<HclListItem name="aps_workspaces_network_interface_ids">
+</HclListItem>
+
 <HclListItem name="athena_endpoint_id">
 </HclListItem>
 
@@ -9189,11 +9315,11 @@ If you have private dns enabled, then your streaming calls would automatically g
 <!-- ##DOCS-SOURCER-START
 {
   "originalSources": [
-    "https://github.com/gruntwork-io/terraform-aws-vpc/tree/v0.30.0/modules/vpc-interface-endpoint/readme.md",
-    "https://github.com/gruntwork-io/terraform-aws-vpc/tree/v0.30.0/modules/vpc-interface-endpoint/variables.tf",
-    "https://github.com/gruntwork-io/terraform-aws-vpc/tree/v0.30.0/modules/vpc-interface-endpoint/outputs.tf"
+    "https://github.com/gruntwork-io/terraform-aws-vpc/tree/v0.31.0/modules/vpc-interface-endpoint/readme.md",
+    "https://github.com/gruntwork-io/terraform-aws-vpc/tree/v0.31.0/modules/vpc-interface-endpoint/variables.tf",
+    "https://github.com/gruntwork-io/terraform-aws-vpc/tree/v0.31.0/modules/vpc-interface-endpoint/outputs.tf"
   ],
   "sourcePlugin": "module-catalog-api",
-  "hash": "8759d3c4e104f06229e9305811a63e61"
+  "hash": "56093073c018a3a5e52874758e1451d3"
 }
 ##DOCS-SOURCER-END -->
