@@ -13,6 +13,7 @@ To try an unreleased Terragrunt build in Pipelines before it ships, see [Testing
 | Type | Terragrunt Ver | Pipelines Ver | Comments |
 | ---- | -------------- | ------------- | -------- |
 | Recommended | Latest 1.x | v4.y.z | Use the [latest release](https://github.com/gruntwork-io/terragrunt/releases/latest) for the most recent bug fixes and performance improvements. Terragrunt v1 releases are backwards compatible until v2. |
+| | 1.2.3+ | v4.y.z | Terragrunt can [reuse credentials across units](/2.0/docs/pipelines/guides/auth-provider-cache) with the `auth-provider-cache` experiment |
 | | 0.93.1+ | v4.y.z | Environment auth is considerably faster on 0.93.1 and above |
 | Minimum | 0.86.3 | v4.y.z | This is the absolute minimum version of Terragrunt for Pipelines v4 |
 | Maximum | 0.84.z | v3.y.z | Pipelines v3.y.z is not compatible with Terragrunt 0.85.0 and above.|
@@ -26,6 +27,7 @@ To try an unreleased Terragrunt build in Pipelines before it ships, see [Testing
 | Type | Terragrunt Ver | Pipelines Ver | Comments |
 | ---- | -------------- | ------------- | -------- |
 | Recommended | Latest 1.x | v2.y.z | Use the [latest release](https://github.com/gruntwork-io/terragrunt/releases/latest) for the most recent bug fixes and performance improvements. Terragrunt v1 releases are backwards compatible until v2. |
+| | 1.2.3+ | v2.y.z | Terragrunt can [reuse credentials across units](/2.0/docs/pipelines/guides/auth-provider-cache) with the `auth-provider-cache` experiment |
 | | 0.93.1+ | v2.y.z | Environment auth is considerably faster on 0.93.1 and above |
 | Minimum | 0.86.3 | v2.y.z | This is the absolute minimum version of Terragrunt for Pipelines v2 |
 | Maximum | 0.84.z | v1.y.z | Pipelines v1.y.z is not compatible with Terragrunt 0.85.0 and above.|

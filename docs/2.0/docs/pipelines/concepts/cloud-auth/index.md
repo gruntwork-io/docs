@@ -22,6 +22,10 @@ Currently, Pipelines supports authentication to the following cloud providers:
 - [GCP](/2.0/docs/pipelines/concepts/cloud-auth/gcp) - GCP authentication using Workload Identity Federation
 - [Custom](/2.0/docs/pipelines/concepts/cloud-auth/custom) - Custom authentication you can implement yourself
 
+## Reusing Credentials Across Units
+
+With an experimental Terragrunt feature enabled, Terragrunt fetches AWS, Azure, or GCP credentials once and reuses them for every unit in the same environment, which shortens runs. See [Reusing Credentials Across Units](/2.0/docs/pipelines/guides/auth-provider-cache).
+
 ## Security Best Practices
 
 When configuring cloud authentication:
